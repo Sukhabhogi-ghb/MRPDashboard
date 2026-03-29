@@ -1,0 +1,1474 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>BorrowBox — Operational Analytics Platform</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<style>
+:root{
+  --bg:#0f1117;
+  --surface:#191c26;
+  --surface2:#21253a;
+  --border:#2a2f45;
+  --ink:#eef0f6;
+  --ink2:#8b90a8;
+  --green:#34c17a;
+  --green-dim:#1a4d35;
+  --amber:#f59e0b;
+  --amber-dim:#4a3000;
+  --red:#ef4444;
+  --red-dim:#4a1010;
+  --blue:#60a5fa;
+  --blue-dim:#1e3a5f;
+  --radius:14px;
+  --shadow:0 4px 24px rgba(0,0,0,0.4);
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Outfit',sans-serif;background:var(--bg);color:var(--ink);min-height:100vh;font-size:14px;}
+
+/* NAV */
+.nav{
+  position:sticky;top:0;z-index:100;
+  background:rgba(15,17,23,0.92);
+  backdrop-filter:blur(12px);
+  border-bottom:1px solid var(--border);
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 32px;height:58px;
+}
+.nav-brand{font-family:'Playfair Display',serif;font-size:1.15rem;color:var(--green);letter-spacing:-0.01em;}
+.nav-brand span{color:var(--ink2);font-size:.8rem;font-family:'Outfit',sans-serif;margin-left:10px;font-weight:300;}
+.nav-tabs{display:flex;gap:4px;}
+.nav-tab{
+  padding:6px 16px;border-radius:8px;cursor:pointer;
+  font-size:13px;font-weight:500;color:var(--ink2);
+  border:none;background:transparent;transition:all .2s;
+}
+.nav-tab:hover{color:var(--ink);background:var(--surface2);}
+.nav-tab.active{color:var(--ink);background:var(--surface2);border:1px solid var(--border);}
+
+/* PAGES */
+.page{display:none;animation:fadeIn .35s ease;}
+.page.active{display:block;}
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+
+/* ── PAGE 1: LANDING / STORY ── */
+.hero{
+  min-height:92vh;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  text-align:center;padding:60px 40px;
+  background:radial-gradient(ellipse 80% 60% at 50% 0%,rgba(52,193,122,.08) 0%,transparent 70%);
+}
+.hero-tag{
+  display:inline-block;background:var(--green-dim);color:var(--green);
+  font-size:11px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;
+  padding:5px 14px;border-radius:20px;border:1px solid var(--green-dim);margin-bottom:28px;
+}
+.hero h1{
+  font-family:'Playfair Display',serif;
+  font-size:clamp(2.4rem,5vw,4rem);
+  line-height:1.12;color:var(--ink);
+  max-width:820px;margin-bottom:22px;
+}
+.hero h1 em{color:var(--green);font-style:normal;}
+.hero p{font-size:1.05rem;color:var(--ink2);max-width:580px;line-height:1.7;margin-bottom:40px;font-weight:300;}
+.hero-stats{
+  display:flex;gap:32px;margin-bottom:48px;flex-wrap:wrap;justify-content:center;
+}
+.hero-stat{text-align:center;}
+.hero-stat-val{font-family:'Playfair Display',serif;font-size:2.4rem;color:var(--amber);}
+.hero-stat-label{font-size:12px;color:var(--ink2);margin-top:4px;font-weight:300;}
+.btn{
+  display:inline-flex;align-items:center;gap:8px;
+  padding:12px 28px;border-radius:10px;font-size:14px;font-weight:600;
+  cursor:pointer;border:none;transition:all .2s;font-family:'Outfit',sans-serif;
+}
+.btn-green{background:var(--green);color:#000;}
+.btn-green:hover{background:#2dab6a;transform:translateY(-1px);}
+.btn-outline{background:transparent;color:var(--ink);border:1px solid var(--border);}
+.btn-outline:hover{background:var(--surface2);}
+.btn-gap{display:flex;gap:12px;justify-content:center;}
+
+/* STORY CARDS */
+.story-section{padding:60px 40px;max-width:1100px;margin:0 auto;}
+.story-card{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:var(--radius);padding:32px 36px;margin-bottom:20px;
+  position:relative;overflow:hidden;
+}
+.story-card::before{
+  content:'';position:absolute;left:0;top:0;bottom:0;width:4px;
+}
+.story-card.problem::before{background:var(--red);}
+.story-card.insight::before{background:var(--amber);}
+.story-card.solution::before{background:var(--green);}
+.story-card-label{font-size:11px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;margin-bottom:10px;}
+.story-card.problem .story-card-label{color:var(--red);}
+.story-card.insight .story-card-label{color:var(--amber);}
+.story-card.solution .story-card-label{color:var(--green);}
+.story-card h3{font-family:'Playfair Display',serif;font-size:1.3rem;margin-bottom:10px;color:var(--ink);}
+.story-card p{color:var(--ink2);line-height:1.7;font-weight:300;font-size:14.5px;}
+.story-card .stat-highlight{
+  display:inline-block;background:var(--surface2);border:1px solid var(--border);
+  border-radius:8px;padding:4px 12px;font-size:13px;font-weight:600;color:var(--amber);margin-top:12px;
+}
+.story-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;margin-bottom:20px;}
+
+/* ── PAGE 2: DATA ANALYSIS ── */
+.dash-wrap{padding:28px 32px;max-width:1300px;margin:0 auto;}
+.filter-bar{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:var(--radius);padding:16px 22px;
+  display:flex;gap:16px;align-items:center;flex-wrap:wrap;margin-bottom:24px;
+}
+.filter-bar label{font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--ink2);}
+.filter-bar select{
+  background:var(--surface2);border:1px solid var(--border);border-radius:8px;
+  padding:7px 28px 7px 10px;font-family:'Outfit',sans-serif;font-size:13px;
+  color:var(--ink);cursor:pointer;appearance:none;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%238b90a8'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right 10px center;
+}
+.kpi-strip{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:24px;}
+.kpi{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:var(--radius);padding:18px 20px;position:relative;overflow:hidden;
+}
+.kpi::after{content:'';position:absolute;top:0;left:0;right:0;height:2px;}
+.kpi.g::after{background:var(--green);}
+.kpi.a::after{background:var(--amber);}
+.kpi.b::after{background:var(--blue);}
+.kpi.r::after{background:var(--red);}
+.kpi-label{font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--ink2);margin-bottom:8px;}
+.kpi-val{font-family:'Playfair Display',serif;font-size:2rem;color:var(--ink);}
+.kpi.a .kpi-val{color:var(--amber);}
+.kpi.r .kpi-val{color:var(--red);}
+.kpi-sub{font-size:11px;color:var(--ink2);margin-top:4px;font-weight:300;}
+.charts-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;}
+.chart-card{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:var(--radius);padding:22px 24px;
+}
+.chart-card.full{grid-column:1/-1;}
+.chart-top{display:flex;align-items:flex-start;gap:12px;margin-bottom:16px;}
+.chart-num{
+  width:26px;height:26px;border-radius:50%;background:var(--surface2);
+  border:1px solid var(--border);display:flex;align-items:center;justify-content:center;
+  font-size:12px;font-weight:600;color:var(--ink2);flex-shrink:0;
+}
+.chart-title{font-size:14px;font-weight:600;color:var(--ink);line-height:1.3;}
+.chart-insight{
+  background:var(--surface2);border-left:3px solid var(--green);
+  border-radius:0 8px 8px 0;padding:10px 14px;
+  font-size:12px;color:var(--ink2);line-height:1.55;margin-top:12px;
+}
+.chart-insight strong{color:var(--green);}
+.chart-wrap{position:relative;height:260px;}
+
+/* ── PAGE 3: PROTOTYPE / SOLUTION ── */
+.proto-wrap{padding:28px 32px;max-width:1200px;margin:0 auto;}
+.proto-header{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:var(--radius);padding:24px 28px;margin-bottom:24px;
+  display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap;
+}
+.proto-header h2{font-family:'Playfair Display',serif;font-size:1.5rem;color:var(--ink);}
+.proto-header p{color:var(--ink2);font-size:13.5px;font-weight:300;margin-top:6px;max-width:600px;line-height:1.6;}
+.proto-tabs{display:flex;gap:8px;margin-bottom:20px;flex-wrap:wrap;}
+.proto-tab{
+  padding:8px 18px;border-radius:8px;cursor:pointer;font-size:13px;font-weight:500;
+  border:1px solid var(--border);background:var(--surface);color:var(--ink2);transition:all .2s;
+  font-family:'Outfit',sans-serif;
+}
+.proto-tab:hover{color:var(--ink);background:var(--surface2);}
+.proto-tab.active{color:var(--green);background:var(--green-dim);border-color:var(--green);}
+.proto-panel{display:none;}
+.proto-panel.active{display:block;animation:fadeIn .3s ease;}
+
+/* CHECKLIST FORM */
+.form-card{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:var(--radius);padding:28px 32px;
+}
+.form-card h3{font-size:15px;font-weight:600;color:var(--ink);margin-bottom:6px;}
+.form-card p{font-size:13px;color:var(--ink2);margin-bottom:22px;line-height:1.6;}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px;}
+.form-group{display:flex;flex-direction:column;gap:6px;}
+.form-group label{font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--ink2);}
+.form-group input,.form-group select,.form-group textarea{
+  background:var(--surface2);border:1px solid var(--border);border-radius:8px;
+  padding:10px 14px;font-family:'Outfit',sans-serif;font-size:13px;color:var(--ink);
+  outline:none;transition:border-color .2s;
+}
+.form-group input:focus,.form-group select:focus,.form-group textarea:focus{border-color:var(--green);}
+.checklist-items{margin:18px 0;display:flex;flex-direction:column;gap:10px;}
+.check-item{
+  display:flex;align-items:center;gap:12px;
+  background:var(--surface2);border:1px solid var(--border);
+  border-radius:10px;padding:12px 16px;cursor:pointer;transition:all .2s;
+}
+.check-item:hover{border-color:var(--green);}
+.check-item.checked{border-color:var(--green);background:var(--green-dim);}
+.check-item input[type=checkbox]{
+  width:18px;height:18px;accent-color:var(--green);cursor:pointer;flex-shrink:0;
+}
+.check-item-label{font-size:13.5px;color:var(--ink);flex:1;}
+.check-item.checked .check-item-label{color:var(--green);}
+.check-status{font-size:12px;color:var(--ink2);}
+.check-item.checked .check-status{color:var(--green);}
+.submit-zone{margin-top:20px;display:flex;align-items:center;gap:16px;flex-wrap:wrap;}
+.form-result{
+  display:none;margin-top:16px;padding:14px 18px;border-radius:10px;
+  font-size:13.5px;font-weight:500;
+}
+.form-result.success{background:var(--green-dim);color:var(--green);border:1px solid var(--green);}
+.form-result.warning{background:var(--amber-dim,#4a3000);color:var(--amber);border:1px solid var(--amber);}
+
+/* ALERT PANEL */
+.alerts-grid{display:flex;flex-direction:column;gap:12px;}
+.alert-card{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:var(--radius);padding:18px 22px;
+  display:flex;align-items:flex-start;gap:16px;
+  transition:all .2s;
+}
+.alert-icon{
+  width:38px;height:38px;border-radius:10px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:18px;flex-shrink:0;
+}
+.alert-icon.red{background:var(--red-dim);}
+.alert-icon.amber{background:var(--amber-dim,#4a3000);}
+.alert-icon.blue{background:var(--blue-dim);}
+.alert-body{flex:1;}
+.alert-title{font-size:14px;font-weight:600;color:var(--ink);margin-bottom:4px;}
+.alert-desc{font-size:13px;color:var(--ink2);line-height:1.5;}
+.alert-meta{font-size:11px;color:var(--ink2);margin-top:6px;}
+.alert-actions{display:flex;gap:8px;margin-top:12px;}
+.alert-btn{
+  padding:6px 14px;border-radius:7px;font-size:12px;font-weight:600;
+  cursor:pointer;border:none;font-family:'Outfit',sans-serif;transition:all .2s;
+}
+.alert-btn.resolve{background:var(--green);color:#000;}
+.alert-btn.resolve:hover{background:#2dab6a;}
+.alert-btn.snooze{background:var(--surface2);color:var(--ink2);border:1px solid var(--border);}
+.alert-btn.snooze:hover{color:var(--ink);}
+.alert-card.resolved{opacity:.45;}
+.alert-card.resolved .alert-btn.resolve{background:var(--surface2);color:var(--ink2);pointer-events:none;}
+.alert-badge{
+  padding:3px 10px;border-radius:20px;font-size:11px;font-weight:600;
+  letter-spacing:.06em;text-transform:uppercase;align-self:flex-start;flex-shrink:0;
+}
+.alert-badge.critical{background:var(--red-dim);color:var(--red);}
+.alert-badge.warning{background:var(--amber-dim,#4a3000);color:var(--amber);}
+.alert-badge.info{background:var(--blue-dim);color:var(--blue);}
+
+/* HUB MANAGER PANEL */
+.manager-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+.manager-card{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:var(--radius);padding:22px 24px;
+}
+.manager-card h4{font-size:14px;font-weight:600;color:var(--ink);margin-bottom:16px;padding-bottom:10px;border-bottom:1px solid var(--border);}
+.hub-row{
+  display:flex;align-items:center;gap:12px;
+  padding:10px 0;border-bottom:1px solid var(--border);
+}
+.hub-row:last-child{border-bottom:none;}
+.hub-name{font-size:13px;font-weight:500;color:var(--ink);width:60px;flex-shrink:0;}
+.hub-bar-wrap{flex:1;background:var(--surface2);border-radius:4px;height:8px;overflow:hidden;}
+.hub-bar{height:100%;border-radius:4px;transition:width .6s ease;}
+.hub-pct{font-size:12px;font-weight:600;width:42px;text-align:right;flex-shrink:0;}
+.status-badge{
+  padding:3px 10px;border-radius:20px;font-size:11px;font-weight:600;
+  letter-spacing:.04em;margin-left:auto;flex-shrink:0;
+}
+.status-badge.bad{background:var(--red-dim);color:var(--red);}
+.status-badge.ok{background:var(--amber-dim,#4a3000);color:var(--amber);}
+.status-badge.good{background:var(--green-dim);color:var(--green);}
+.action-list{display:flex;flex-direction:column;gap:8px;}
+.action-item{
+  display:flex;align-items:center;gap:10px;
+  background:var(--surface2);border:1px solid var(--border);
+  border-radius:9px;padding:11px 14px;
+}
+.action-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;}
+.action-dot.red{background:var(--red);}
+.action-dot.amber{background:var(--amber);}
+.action-dot.green{background:var(--green);}
+.action-text{font-size:13px;color:var(--ink);flex:1;}
+.action-complete{
+  padding:4px 12px;border-radius:6px;font-size:11px;font-weight:600;
+  cursor:pointer;border:1px solid var(--border);background:transparent;
+  color:var(--ink2);font-family:'Outfit',sans-serif;transition:all .2s;
+}
+.action-complete:hover{background:var(--green);color:#000;border-color:var(--green);}
+.action-complete.done{background:var(--green-dim);color:var(--green);border-color:var(--green);pointer-events:none;}
+.progress-ring{text-align:center;padding:10px 0;}
+.progress-ring canvas{display:block;margin:0 auto;}
+.progress-label{font-family:'Playfair Display',serif;font-size:2rem;color:var(--green);margin-top:8px;}
+.progress-sub{font-size:12px;color:var(--ink2);}
+
+/* COMPLIANCE TABLE */
+.compliance-table{width:100%;border-collapse:collapse;}
+.compliance-table th{
+  text-align:left;padding:10px 14px;font-size:11px;font-weight:600;
+  letter-spacing:.08em;text-transform:uppercase;color:var(--ink2);
+  border-bottom:1px solid var(--border);
+}
+.compliance-table td{
+  padding:11px 14px;font-size:13px;border-bottom:1px solid var(--border);color:var(--ink);
+}
+.compliance-table tr:last-child td{border-bottom:none;}
+.score-bar{
+  display:flex;align-items:center;gap:8px;
+}
+.score-track{flex:1;background:var(--surface2);border-radius:4px;height:6px;overflow:hidden;}
+.score-fill{height:100%;border-radius:4px;}
+.score-fill.low{background:var(--red);}
+.score-fill.mid{background:var(--amber);}
+.score-fill.high{background:var(--green);}
+.score-num{font-size:12px;font-weight:600;width:28px;text-align:right;}
+.score-num.low{color:var(--red);}
+.score-num.mid{color:var(--amber);}
+.score-num.high{color:var(--green);}
+.send-btn{
+  padding:4px 12px;border-radius:6px;font-size:11px;font-weight:600;
+  cursor:pointer;border:1px solid var(--border);background:transparent;
+  color:var(--ink2);font-family:'Outfit',sans-serif;transition:all .2s;
+}
+.send-btn:hover{background:var(--amber-dim,#4a3000);color:var(--amber);border-color:var(--amber);}
+.send-btn.sent{background:var(--green-dim);color:var(--green);border-color:var(--green);pointer-events:none;}
+
+/* cascade summary */
+.cascade-row{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:24px;}
+.casc{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:var(--radius);padding:16px 18px;text-align:center;
+}
+.casc-icon{font-size:1.5rem;margin-bottom:6px;}
+.casc-val{font-family:'Playfair Display',serif;font-size:1.7rem;color:var(--ink);}
+.casc-val.r{color:var(--red);}
+.casc-val.a{color:var(--amber);}
+.casc-label{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--ink2);margin-top:4px;}
+
+@media(max-width:800px){
+  .charts-grid,.manager-grid,.form-row,.kpi-strip,.story-grid{grid-template-columns:1fr;}
+  .chart-card.full{grid-column:1;}
+  .cascade-row{grid-template-columns:repeat(2,1fr);}
+  .nav{padding:0 16px;}
+  .dash-wrap,.proto-wrap,.story-section{padding:20px 16px;}
+}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav class="nav">
+  <div class="nav-brand">BorrowBox <span>Operational Analytics Platform · Team 13 · SLU MRP 2026</span></div>
+  <div class="nav-tabs">
+    <button class="nav-tab active" onclick="showPage('story')">📖 The Story</button>
+    <button class="nav-tab" onclick="showPage('analysis')">📊 Data Analysis</button>
+    <button class="nav-tab" onclick="showPage('solution')">⚙️ Solution Prototype</button>
+  </div>
+</nav>
+
+<!-- ════════════════════════════════════════════
+     PAGE 1 — STORY / LANDING
+════════════════════════════════════════════ -->
+<div class="page active" id="page-story">
+
+  <div class="hero">
+    <div class="hero-tag">Master's Research Project · Saint Louis University</div>
+    <h1>BorrowBox keeps marking items <em>Available</em> — even when parts are missing</h1>
+    <p>Residents show up to pick up a working drill. What they find is a bag with no cord inside. This happens in 1 out of every 7 returns. We built a system to fix that.</p>
+    <div class="hero-stats">
+      <div class="hero-stat"><div class="hero-stat-val">14%</div><div class="hero-stat-label">Incomplete Return Rate</div></div>
+      <div class="hero-stat"><div class="hero-stat-val">12%</div><div class="hero-stat-label">Inventory Mismatch Rate</div></div>
+      <div class="hero-stat"><div class="hero-stat-val">47 min</div><div class="hero-stat-label">Avg Delay per Incident</div></div>
+      <div class="hero-stat"><div class="hero-stat-val">$193</div><div class="hero-stat-label">Avg Replacement Cost</div></div>
+    </div>
+    <div class="btn-gap">
+      <button class="btn btn-green" onclick="showPage('analysis')">See the Data →</button>
+      <button class="btn btn-outline" onclick="showPage('solution')">View Prototype</button>
+    </div>
+  </div>
+
+  <div class="story-section">
+
+    <div class="story-card problem">
+      <div class="story-card-label">The Problem</div>
+      <h3>Items come back incomplete. Nobody catches it at return time.</h3>
+      <p>When a resident returns a camping tent without the stakes, or a power drill without the charger cord, the volunteer scans the item and marks it Returned. The system automatically flips it to Available. No flag, no alert, no record of missing parts. The next resident discovers the problem only when they arrive to pick it up.</p>
+      <div class="stat-highlight">350 out of 2,500 transactions have this issue</div>
+    </div>
+
+    <div class="story-grid">
+      <div class="story-card insight">
+        <div class="story-card-label">Finding 1</div>
+        <h3>Hub 2 & Hub 5 are the worst</h3>
+        <p>Both consistently above 15% incomplete return rate. The uneven distribution across hubs points to process weaknesses at specific locations, not just bad resident behavior.</p>
+      </div>
+      <div class="story-card insight">
+        <div class="story-card-label">Finding 2</div>
+        <h3>Power Tools are the most vulnerable</h3>
+        <p>Too many detachable parts — cords, bits, chargers, cases. Camping Gear is second with stakes, straps, and poles going missing most often.</p>
+      </div>
+      <div class="story-card insight">
+        <div class="story-card-label">Finding 3</div>
+        <h3>Satisfaction collapses after 30 min</h3>
+        <p>Zero delay = 4.1 satisfaction score. Over 60 min delay = below 2.0. One missing cord causes a chain reaction that damages resident trust immediately.</p>
+      </div>
+    </div>
+
+    <div class="story-card solution">
+      <div class="story-card-label">Our Solution</div>
+      <h3>An analytics platform that makes the invisible visible — and a prototype that shows what fixing it looks like</h3>
+      <p>We built a dashboard that gives hub managers real-time visibility into incomplete returns, delays, inventory mismatches, and satisfaction trends. But visibility alone is not enough. The prototype also includes a mandatory digital inspection checklist for volunteers at return time, an automatic alert system that flags incomplete items before they go back on the shelf, a hub manager action panel for tracking issue resolution, and a resident compliance view so managers know which borrowers to follow up with.</p>
+      <div class="btn-gap" style="margin-top:20px;">
+        <button class="btn btn-green" onclick="showPage('solution')">Explore the Prototype →</button>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════════
+     PAGE 2 — DATA ANALYSIS
+════════════════════════════════════════════ -->
+<div class="page" id="page-analysis">
+<div class="dash-wrap">
+
+  <div class="filter-bar">
+    <label>Hub</label>
+    <select id="fHub"><option value="all">All Hubs</option><option value="1">Hub 1</option><option value="2">Hub 2</option><option value="3">Hub 3</option><option value="4">Hub 4</option><option value="5">Hub 5</option></select>
+    <label>Category</label>
+    <select id="fCat"><option value="all">All Categories</option><option value="Power Tools">Power Tools</option><option value="Camping Gear">Camping Gear</option><option value="Kitchen Appliances">Kitchen Appliances</option><option value="Event Equipment">Event Equipment</option></select>
+    <label>Entry Mode</label>
+    <select id="fMode"><option value="all">All Modes</option><option value="App">App</option><option value="Manual">Manual</option><option value="Checklist">Checklist</option></select>
+  </div>
+
+  <div class="kpi-strip">
+    <div class="kpi g"><div class="kpi-label">Total Transactions</div><div class="kpi-val" id="kTotal">—</div><div class="kpi-sub">Across all 5 hubs</div></div>
+    <div class="kpi r"><div class="kpi-label">Incomplete Return Rate</div><div class="kpi-val" id="kRate">—</div><div class="kpi-sub">Benchmark: ~14% (Jones et al., ACM)</div></div>
+    <div class="kpi a"><div class="kpi-label">Total Replacement Cost</div><div class="kpi-val" id="kCost">—</div><div class="kpi-sub">Estimated missing component value</div></div>
+    <div class="kpi b"><div class="kpi-label">Avg Satisfaction Score</div><div class="kpi-val" id="kSat">—</div><div class="kpi-sub">Scale 1–5 across all residents</div></div>
+  </div>
+
+  <div class="cascade-row">
+    <div class="casc"><div class="casc-icon">🔄</div><div class="casc-val" id="cRep">—</div><div class="casc-label">Items Reprocessed</div></div>
+    <div class="casc"><div class="casc-icon">❌</div><div class="casc-val r" id="cCan">—</div><div class="casc-label">Reservations Cancelled</div></div>
+    <div class="casc"><div class="casc-icon">💰</div><div class="casc-val a" id="cAvg">—</div><div class="casc-label">Avg Cost / Incomplete</div></div>
+    <div class="casc"><div class="casc-icon">😞</div><div class="casc-val r" id="cLow">—</div><div class="casc-label">Low Satisfaction (1–2)</div></div>
+  </div>
+
+  <div class="charts-grid">
+
+    <div class="chart-card">
+      <div class="chart-top"><div class="chart-num">1</div><div class="chart-title">Incomplete Return Rate & Inventory Mismatch by Hub</div></div>
+      <div class="chart-wrap"><canvas id="cHub"></canvas></div>
+      <div class="chart-insight"><strong>Hub 2 and Hub 5</strong> consistently exceed 15% incomplete rate. The mismatch is concentrated at the same hubs, confirming process weaknesses at specific locations. (Jones et al., ACM, 2023; DeHoratius & Raman, 2008)</div>
+    </div>
+
+    <div class="chart-card">
+      <div class="chart-top"><div class="chart-num">2</div><div class="chart-title">Complete vs. Incomplete Returns by Item Category</div></div>
+      <div class="chart-wrap"><canvas id="cCat"></canvas></div>
+      <div class="chart-insight"><strong>Power Tools</strong> have the highest incomplete share relative to volume. Multi-component complexity (cords, bits, chargers) is the primary driver. (Mont, 2002)</div>
+    </div>
+
+    <div class="chart-card">
+      <div class="chart-top"><div class="chart-num">3</div><div class="chart-title">Average Delay: Complete vs. Incomplete Returns by Hub</div></div>
+      <div class="chart-wrap"><canvas id="cDelay"></canvas></div>
+      <div class="chart-insight"><strong>Incomplete returns cause 38–55 minutes of delay</strong> vs near-zero for complete returns. Hub 3 shows the largest gap — least efficient reprocessing workflow. (Baden, Peattie & Oke, 2020)</div>
+    </div>
+
+    <div class="chart-card">
+      <div class="chart-top"><div class="chart-num">4</div><div class="chart-title">Satisfaction Score by Delay Bucket</div></div>
+      <div class="chart-wrap"><canvas id="cSat"></canvas></div>
+      <div class="chart-insight">Satisfaction drops from <strong>4.1 at zero delay</strong> to below 2.0 after 60 minutes. Even a short delay causes an immediate visible drop in resident trust. (Möhlmann, 2015)</div>
+    </div>
+
+    <div class="chart-card">
+      <div class="chart-top"><div class="chart-num">5</div><div class="chart-title">Monthly Incomplete Returns — Temporal Trend</div></div>
+      <div class="chart-wrap"><canvas id="cTime"></canvas></div>
+      <div class="chart-insight">Clear <strong>peaks in June–August</strong> matching high-demand periods for Camping Gear and Event Equipment. Seasonal staffing protocols should be activated in May. (Shareable LoT Toolkit)</div>
+    </div>
+
+    <div class="chart-card">
+      <div class="chart-top"><div class="chart-num">6</div><div class="chart-title">Incomplete Return Rate by Data Entry Mode</div></div>
+      <div class="chart-wrap"><canvas id="cMode"></canvas></div>
+      <div class="chart-insight"><strong>App-based logging</strong> correlates with the lowest incomplete return rate. Manual entry is the highest. Structured digital tools help volunteers catch missing parts at return time. (Rathod, 2024)</div>
+    </div>
+
+  </div>
+</div>
+</div>
+
+<!-- ════════════════════════════════════════════
+     PAGE 3 — SOLUTION PROTOTYPE
+════════════════════════════════════════════ -->
+<div class="page" id="page-solution">
+<div class="proto-wrap">
+
+  <div class="proto-header">
+    <div>
+      <h2>Solution Prototype</h2>
+      <p>This prototype demonstrates the four core features of the BorrowBox Operational Analytics System. Each feature directly addresses a gap identified in the data analysis — from catching incomplete returns at the door, to alerting managers, to tracking resolution, to following up with repeat offenders.</p>
+    </div>
+    <div style="text-align:right;flex-shrink:0;">
+      <div style="font-size:11px;color:var(--ink2);text-transform:uppercase;letter-spacing:.08em;margin-bottom:4px;">Prototype Status</div>
+      <div style="font-size:13px;font-weight:600;color:var(--green);">✓ MVP Draft — Ready for Review</div>
+    </div>
+  </div>
+
+  <div class="proto-tabs">
+    <button class="proto-tab active" onclick="showProto('checklist')">📋 Return Inspection Checklist</button>
+    <button class="proto-tab" onclick="showProto('alerts')">🔔 Alert & Flag System</button>
+    <button class="proto-tab" onclick="showProto('manager')">🏠 Hub Manager Action Panel</button>
+    <button class="proto-tab" onclick="showProto('compliance')">👤 Resident Compliance View</button>
+  </div>
+
+  <!-- CHECKLIST -->
+  <div class="proto-panel active" id="proto-checklist">
+    <div class="form-card">
+      <h3>Volunteer Return Inspection Form</h3>
+      <p>This form is completed by the volunteer at the time of return. The system will NOT allow the item to be marked as Available until all checklist items are confirmed. This prevents incomplete items from being shelved silently.</p>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label>Transaction ID</label>
+          <input type="text" placeholder="e.g. TXN-2847" id="txnId"/>
+        </div>
+        <div class="form-group">
+          <label>Hub</label>
+          <select id="hubSel">
+            <option>Hub 1 — Downtown</option>
+            <option>Hub 2 — Northside</option>
+            <option>Hub 3 — Eastgate</option>
+            <option>Hub 4 — Westpark</option>
+            <option>Hub 5 — Southbridge</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Item Category</label>
+          <select id="catSel" onchange="loadChecklist()">
+            <option value="">— Select Category —</option>
+            <option value="Power Tools">Power Tools</option>
+            <option value="Camping Gear">Camping Gear</option>
+            <option value="Kitchen Appliances">Kitchen Appliances</option>
+            <option value="Event Equipment">Event Equipment</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Volunteer ID</label>
+          <input type="text" placeholder="e.g. V-042" id="volId"/>
+        </div>
+      </div>
+
+      <div id="checklistArea" style="display:none;">
+        <div style="font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.08em;color:var(--ink2);margin-bottom:10px;">Component Checklist — tick each item present</div>
+        <div class="checklist-items" id="checklistItems"></div>
+        <div class="submit-zone">
+          <button class="btn btn-green" onclick="submitChecklist()">Submit Inspection</button>
+          <span style="font-size:12px;color:var(--ink2);" id="checkProgress">0 / 0 items confirmed</span>
+        </div>
+        <div class="form-result" id="checkResult"></div>
+      </div>
+
+      <div id="noCategory" style="margin-top:12px;font-size:13px;color:var(--ink2);">← Select an item category above to load the checklist</div>
+    </div>
+  </div>
+
+  <!-- ALERTS -->
+  <div class="proto-panel" id="proto-alerts">
+    <div style="font-size:13px;color:var(--ink2);margin-bottom:16px;line-height:1.6;">
+      The alert system automatically flags incomplete returns as soon as the volunteer submits an inspection with missing components. Hub managers see these alerts in real time and can resolve or snooze them. Critical alerts (3+ missing components) require immediate resolution before the next reservation.
+    </div>
+    <div class="alerts-grid">
+
+      <div class="alert-card" id="alert1">
+        <div class="alert-icon red">⚠️</div>
+        <div class="alert-body">
+          <div class="alert-title">Power Drill — Cord & Charger Missing</div>
+          <div class="alert-desc">Item #PT-174 returned to Hub 2 with 2 missing components (Cord, Charger). Next reservation is in 3 hours. Item cannot be released until reprocessed.</div>
+          <div class="alert-meta">🕐 Flagged 14 minutes ago · Hub 2 — Northside · Volunteer V-011</div>
+          <div class="alert-actions">
+            <button class="alert-btn resolve" onclick="resolveAlert('alert1')">Mark Resolved</button>
+            <button class="alert-btn snooze">Snooze 1hr</button>
+          </div>
+        </div>
+        <div class="alert-badge critical">Critical</div>
+      </div>
+
+      <div class="alert-card" id="alert2">
+        <div class="alert-icon amber">📦</div>
+        <div class="alert-body">
+          <div class="alert-title">Camping Tent — Stakes Bag Missing</div>
+          <div class="alert-desc">Item #CG-230 returned to Hub 5 missing the stakes bag. No upcoming reservation in next 48 hours. Item flagged for inventory reconciliation.</div>
+          <div class="alert-meta">🕐 Flagged 1 hour ago · Hub 5 — Southbridge · Volunteer V-047</div>
+          <div class="alert-actions">
+            <button class="alert-btn resolve" onclick="resolveAlert('alert2')">Mark Resolved</button>
+            <button class="alert-btn snooze">Snooze 1hr</button>
+          </div>
+        </div>
+        <div class="alert-badge warning">Warning</div>
+      </div>
+
+      <div class="alert-card" id="alert3">
+        <div class="alert-icon amber">🍳</div>
+        <div class="alert-body">
+          <div class="alert-title">Kitchen Mixer — Attachments Missing</div>
+          <div class="alert-desc">Item #KA-066 returned to Hub 2 missing 1 attachment. Resident compliance score is 1 out of 5 — this is the third incomplete return by this resident in 2 months.</div>
+          <div class="alert-meta">🕐 Flagged 2 hours ago · Hub 2 — Northside · Volunteer V-033</div>
+          <div class="alert-actions">
+            <button class="alert-btn resolve" onclick="resolveAlert('alert3')">Mark Resolved</button>
+            <button class="alert-btn snooze">Snooze 1hr</button>
+          </div>
+        </div>
+        <div class="alert-badge warning">Warning</div>
+      </div>
+
+      <div class="alert-card" id="alert4">
+        <div class="alert-icon blue">📋</div>
+        <div class="alert-body">
+          <div class="alert-title">Inventory Mismatch Detected — Hub 5</div>
+          <div class="alert-desc">System shows 3 items Available at Hub 5 that were flagged as Incomplete in the last 48 hours. Inventory records need manual reconciliation.</div>
+          <div class="alert-meta">🕐 Auto-generated · Hub 5 — Southbridge · System Flag</div>
+          <div class="alert-actions">
+            <button class="alert-btn resolve" onclick="resolveAlert('alert4')">Mark Resolved</button>
+            <button class="alert-btn snooze">Snooze 1hr</button>
+          </div>
+        </div>
+        <div class="alert-badge info">Info</div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- MANAGER PANEL -->
+  <div class="proto-panel" id="proto-manager">
+    <div class="manager-grid">
+
+      <div class="manager-card">
+        <h4>Hub Incomplete Return Rates — This Week</h4>
+        <div class="hub-row">
+          <div class="hub-name">Hub 1</div>
+          <div class="hub-bar-wrap"><div class="hub-bar" style="width:58%;background:var(--green);"></div></div>
+          <div class="hub-pct" style="color:var(--green);">8.1%</div>
+          <div class="status-badge good">Good</div>
+        </div>
+        <div class="hub-row">
+          <div class="hub-name">Hub 2</div>
+          <div class="hub-bar-wrap"><div class="hub-bar" style="width:100%;background:var(--red);"></div></div>
+          <div class="hub-pct" style="color:var(--red);">16.4%</div>
+          <div class="status-badge bad">Critical</div>
+        </div>
+        <div class="hub-row">
+          <div class="hub-name">Hub 3</div>
+          <div class="hub-bar-wrap"><div class="hub-bar" style="width:76%;background:var(--amber);"></div></div>
+          <div class="hub-pct" style="color:var(--amber);">13.2%</div>
+          <div class="status-badge ok">Review</div>
+        </div>
+        <div class="hub-row">
+          <div class="hub-name">Hub 4</div>
+          <div class="hub-bar-wrap"><div class="hub-bar" style="width:69%;background:var(--amber);"></div></div>
+          <div class="hub-pct" style="color:var(--amber);">12.0%</div>
+          <div class="status-badge ok">Review</div>
+        </div>
+        <div class="hub-row">
+          <div class="hub-name">Hub 5</div>
+          <div class="hub-bar-wrap"><div class="hub-bar" style="width:95%;background:var(--red);"></div></div>
+          <div class="hub-pct" style="color:var(--red);">15.8%</div>
+          <div class="status-badge bad">Critical</div>
+        </div>
+      </div>
+
+      <div class="manager-card">
+        <h4>Today's Action Items</h4>
+        <div class="action-list">
+          <div class="action-item">
+            <div class="action-dot red"></div>
+            <div class="action-text">Reprocess Item #PT-174 at Hub 2 — cord missing, next pickup in 3hrs</div>
+            <button class="action-complete" onclick="this.classList.add('done');this.textContent='Done'">Complete</button>
+          </div>
+          <div class="action-item">
+            <div class="action-dot red"></div>
+            <div class="action-text">Call Resident #551 — 3rd incomplete return this month (Hub 2)</div>
+            <button class="action-complete" onclick="this.classList.add('done');this.textContent='Done'">Complete</button>
+          </div>
+          <div class="action-item">
+            <div class="action-dot amber"></div>
+            <div class="action-text">Reconcile 3 mismatched inventory records at Hub 5</div>
+            <button class="action-complete" onclick="this.classList.add('done');this.textContent='Done'">Complete</button>
+          </div>
+          <div class="action-item">
+            <div class="action-dot amber"></div>
+            <div class="action-text">Review volunteer inspection logs at Hub 5 — manual logging rate high</div>
+            <button class="action-complete" onclick="this.classList.add('done');this.textContent='Done'">Complete</button>
+          </div>
+          <div class="action-item">
+            <div class="action-dot green"></div>
+            <div class="action-text">Send pre-summer protocol reminder to Hub 2 and Hub 5 volunteers</div>
+            <button class="action-complete" onclick="this.classList.add('done');this.textContent='Done'">Complete</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="manager-card">
+        <h4>Weekly Resolution Progress</h4>
+        <div class="progress-ring">
+          <canvas id="donutProgress" width="140" height="140"></canvas>
+          <div class="progress-label" id="progressPct">60%</div>
+          <div class="progress-sub">of this week's flagged items resolved</div>
+        </div>
+      </div>
+
+      <div class="manager-card">
+        <h4>Hub Management Routine</h4>
+        <div style="font-size:13px;color:var(--ink2);line-height:1.7;font-weight:300;">
+          <p style="margin-bottom:10px;">Hub managers check this dashboard every morning as part of their daily routine — the same way they check email. The routine is:</p>
+          <div class="action-list">
+            <div class="action-item"><div class="action-dot green"></div><div class="action-text" style="font-size:12.5px;">Morning — review overnight alerts and flag any items needing reprocessing</div></div>
+            <div class="action-item"><div class="action-dot green"></div><div class="action-text" style="font-size:12.5px;">Midday — confirm all flagged items from morning are resolved before peak hours</div></div>
+            <div class="action-item"><div class="action-dot green"></div><div class="action-text" style="font-size:12.5px;">Weekly — review hub rate vs. benchmark, identify volunteers with low catch rates</div></div>
+            <div class="action-item"><div class="action-dot green"></div><div class="action-text" style="font-size:12.5px;">Monthly — program admin reviews all 5 hubs, makes staffing and training decisions based on trends</div></div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- COMPLIANCE -->
+  <div class="proto-panel" id="proto-compliance">
+    <div class="form-card">
+      <h3>Resident Compliance View</h3>
+      <p>This view shows which residents have a history of returning items with missing components. Residents with a compliance score of 1 or 2 automatically receive a reminder notification through the app the day before their return is due, nudging them to check for missing parts before arriving at the hub.</p>
+      <div style="overflow-x:auto;margin-top:16px;">
+        <table class="compliance-table">
+          <thead>
+            <tr>
+              <th>Resident ID</th>
+              <th>Incomplete Returns</th>
+              <th>Total Returns</th>
+              <th>Compliance Score</th>
+              <th>Last Incident</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>#551</td><td>4</td><td>12</td>
+              <td><div class="score-bar"><div class="score-track"><div class="score-fill low" style="width:20%"></div></div><span class="score-num low">1</span></div></td>
+              <td>2 days ago</td>
+              <td><button class="send-btn" onclick="this.classList.add('sent');this.textContent='Sent ✓'">Send Reminder</button></td>
+            </tr>
+            <tr>
+              <td>#296</td><td>3</td><td>9</td>
+              <td><div class="score-bar"><div class="score-track"><div class="score-fill low" style="width:20%"></div></div><span class="score-num low">1</span></div></td>
+              <td>5 days ago</td>
+              <td><button class="send-btn" onclick="this.classList.add('sent');this.textContent='Sent ✓'">Send Reminder</button></td>
+            </tr>
+            <tr>
+              <td>#723</td><td>3</td><td>14</td>
+              <td><div class="score-bar"><div class="score-track"><div class="score-fill mid" style="width:40%"></div></div><span class="score-num mid">2</span></div></td>
+              <td>1 week ago</td>
+              <td><button class="send-btn" onclick="this.classList.add('sent');this.textContent='Sent ✓'">Send Reminder</button></td>
+            </tr>
+            <tr>
+              <td>#184</td><td>2</td><td>11</td>
+              <td><div class="score-bar"><div class="score-track"><div class="score-fill mid" style="width:40%"></div></div><span class="score-num mid">2</span></div></td>
+              <td>2 weeks ago</td>
+              <td><button class="send-btn" onclick="this.classList.add('sent');this.textContent='Sent ✓'">Send Reminder</button></td>
+            </tr>
+            <tr>
+              <td>#089</td><td>2</td><td>18</td>
+              <td><div class="score-bar"><div class="score-track"><div class="score-fill mid" style="width:60%"></div></div><span class="score-num mid">3</span></div></td>
+              <td>3 weeks ago</td>
+              <td><button class="send-btn" onclick="this.classList.add('sent');this.textContent='Sent ✓'">Send Reminder</button></td>
+            </tr>
+            <tr>
+              <td>#412</td><td>1</td><td>21</td>
+              <td><div class="score-bar"><div class="score-track"><div class="score-fill high" style="width:80%"></div></div><span class="score-num high">4</span></div></td>
+              <td>1 month ago</td>
+              <td><button class="send-btn" style="opacity:.4;pointer-events:none;">No Action</button></td>
+            </tr>
+            <tr>
+              <td>#778</td><td>0</td><td>16</td>
+              <td><div class="score-bar"><div class="score-track"><div class="score-fill high" style="width:100%"></div></div><span class="score-num high">5</span></div></td>
+              <td>Never</td>
+              <td><button class="send-btn" style="opacity:.4;pointer-events:none;">No Action</button></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div style="margin-top:16px;padding:12px 16px;background:var(--green-dim);border:1px solid var(--green);border-radius:9px;font-size:13px;color:var(--green);">
+        ✓ Automatic reminders are sent to all residents with a compliance score of 1 or 2 exactly 24 hours before their scheduled return date.
+      </div>
+    </div>
+  </div>
+
+</div>
+</div>
+
+<!-- ════ EMBEDDED DATASET (subset for charts) ════ -->
+<script>
+const DATA=[
+[1,5,"Camping Gear","Complete",0,"None",0,"No",0,4,"Match","App"],
+[2,5,"Camping Gear","Complete",0,"None",0,"No",0,3,"Match","Manual"],
+[3,2,"Event Equipment","Complete",0,"None",0,"No",0,5,"Match","Checklist"],
+[4,5,"Kitchen Appliances","Complete",0,"None",0,"No",0,4,"Match","Checklist"],
+[5,5,"Kitchen Appliances","Complete",0,"None",0,"No",0,5,"Match","Manual"],
+[6,2,"Camping Gear","Complete",0,"None",0,"No",0,5,"Match","Checklist"],
+[7,2,"Kitchen Appliances","Complete",0,"None",0,"No",0,3,"Match","Checklist"],
+[8,1,"Camping Gear","Complete",0,"None",0,"No",0,3,"Match","Manual"],
+[9,4,"Event Equipment","Complete",0,"None",0,"No",0,4,"Match","Checklist"],
+[10,4,"Camping Gear","Complete",0,"None",0,"No",0,4,"Match","Manual"],
+[11,3,"Camping Gear","Complete",0,"None",0,"No",0,5,"Match","Manual"],
+[12,5,"Event Equipment","Complete",0,"None",0,"No",0,3,"Match","Manual"],
+[13,5,"Event Equipment","Complete",0,"None",0,"No",0,3,"Match","Manual"],
+[14,1,"Camping Gear","Complete",0,"None",0,"No",0,5,"Match","Manual"],
+[15,2,"Kitchen Appliances","Complete",0,"None",0,"No",0,5,"Match","Manual"],
+[16,2,"Power Tools","Complete",0,"None",0,"No",0,3,"Match","Checklist"],
+[17,1,"Kitchen Appliances","Incomplete",3,"Cord",23,"No",21.65,3,"Match","Checklist"],
+[18,3,"Power Tools","Complete",0,"None",0,"No",0,3,"Match","Checklist"],
+[19,2,"Camping Gear","Complete",0,"None",0,"No",0,5,"Match","App"],
+[20,5,"Camping Gear","Incomplete",2,"Accessory",58,"No",56.93,2,"Match","App"],
+[21,2,"Power Tools","Incomplete",3,"Attachment",41,"No",145.54,1,"Match","Manual"],
+[22,1,"Event Equipment","Complete",0,"None",0,"No",0,5,"Match","Checklist"],
+[23,4,"Power Tools","Complete",0,"None",0,"No",0,4,"Match","App"],
+[24,3,"Camping Gear","Complete",0,"None",0,"No",0,3,"Match","App"],
+[25,3,"Kitchen Appliances","Complete",0,"None",0,"No",0,5,"Match","App"],
+[26,4,"Kitchen Appliances","Complete",0,"None",0,"No",0,5,"Match","Manual"],
+[27,5,"Kitchen Appliances","Complete",0,"None",0,"No",0,3,"Match","Checklist"],
+[28,4,"Kitchen Appliances","Complete",0,"None",0,"No",0,4,"Match","App"],
+[29,2,"Power Tools","Complete",0,"None",0,"No",0,3,"Match","Checklist"],
+[30,5,"Event Equipment","Incomplete",2,"Accessory",21,"No",257.03,2,"Match","Checklist"],
+[31,4,"Event Equipment","Complete",0,"None",0,"No",0,5,"Match","Checklist"],
+[32,3,"Camping Gear","Complete",0,"None",0,"No",0,3,"Match","Checklist"],
+[33,4,"Event Equipment","Complete",0,"None",0,"No",0,4,"Match","App"],
+[34,5,"Camping Gear","Complete",0,"None",0,"No",0,5,"Match","App"],
+[35,5,"Kitchen Appliances","Complete",0,"None",0,"No",0,4,"Match","Checklist"],
+[36,1,"Event Equipment","Complete",0,"None",0,"No",0,5,"Match","Checklist"],
+[37,5,"Kitchen Appliances","Complete",0,"None",0,"No",0,5,"Match","Checklist"],
+[38,5,"Kitchen Appliances","Complete",0,"None",0,"No",0,5,"Match","Checklist"],
+[39,2,"Event Equipment","Complete",0,"None",0,"No",0,5,"Match","App"],
+[40,1,"Camping Gear","Complete",0,"None",0,"No",0,3,"Match","Manual"],
+[41,3,"Kitchen Appliances","Complete",0,"None",0,"No",0,3,"Match","Manual"],
+[42,2,"Kitchen Appliances","Incomplete",3,"Accessory",80,"No",196.46,1,"Match","Manual"],
+[43,2,"Camping Gear","Incomplete",2,"Cord",64,"No",149.39,1,"Match","Manual"],
+[44,5,"Event Equipment","Incomplete",1,"Cord",38,"No",279.67,2,"Match","App"],
+[45,2,"Event Equipment","Complete",0,"None",0,"No",0,3,"Match","Manual"],
+[46,3,"Kitchen Appliances","Complete",0,"None",0,"No",0,4,"Match","Manual"],
+[47,2,"Kitchen Appliances","Complete",0,"None",0,"No",0,3,"Match","Manual"],
+[48,2,"Kitchen Appliances","Complete",0,"None",0,"No",0,5,"Match","Manual"],
+[49,5,"Kitchen Appliances","Complete",0,"None",0,"No",0,3,"Match","Checklist"],
+[50,4,"Camping Gear","Complete",0,"None",0,"No",0,5,"Match","Manual"],
+[51,3,"Event Equipment","Complete",0,"None",0,"No",0,3,"Match","Manual"],
+[52,1,"Kitchen Appliances","Complete",0,"None",0,"No",0,4,"Match","App"],
+[53,5,"Camping Gear","Complete",0,"None",0,"No",0,4,"Match","Checklist"],
+[54,3,"Event Equipment","Complete",0,"None",0,"No",0,3,"Match","Manual"],
+[55,1,"Event Equipment","Complete",0,"None",0,"No",0,4,"Match","Checklist"],
+[56,5,"Power Tools","Complete",0,"None",0,"No",0,4,"Match","Manual"],
+[57,3,"Event Equipment","Complete",0,"None",0,"No",0,5,"Match","Checklist"],
+[58,4,"Camping Gear","Complete",0,"None",0,"No",0,4,"Match","Checklist"],
+[59,3,"Kitchen Appliances","Complete",0,"None",0,"No",0,5,"Match","App"],
+[60,2,"Kitchen Appliances","Incomplete",3,"Cord",28,"No",120.37,3,"Match","Manual"],
+[61,2,"Event Equipment","Complete",0,"None",0,"No",0,4,"Match","App"],
+[62,2,"Camping Gear","Complete",0,"None",0,"No",0,3,"Match","Checklist"],
+[63,5,"Camping Gear","Complete",0,"None",0,"No",0,3,"Match","App"],
+[64,1,"Camping Gear","Complete",0,"None",0,"No",0,5,"Match","App"],
+[65,5,"Power Tools","Complete",0,"None",0,"No",0,3,"Match","Checklist"],
+[66,4,"Camping Gear","Complete",0,"None",0,"No",0,5,"Match","Manual"],
+[67,3,"Power Tools","Incomplete",3,"Attachment",76,"No",387.90,1,"Match","App"],
+[68,4,"Camping Gear","Complete",0,"None",0,"No",0,3,"Match","Checklist"],
+[69,2,"Camping Gear","Complete",0,"None",0,"No",0,5,"Match","Checklist"],
+[70,3,"Event Equipment","Complete",0,"None",0,"No",0,5,"Match","Manual"],
+[71,5,"Event Equipment","Complete",0,"None",0,"No",0,5,"Match","Manual"],
+[72,2,"Event Equipment","Complete",0,"None",0,"No",0,5,"Match","Manual"],
+[73,1,"Kitchen Appliances","Complete",0,"None",0,"No",0,4,"Match","Manual"],
+[74,3,"Power Tools","Complete",0,"None",0,"No",0,5,"Match","Manual"],
+[75,2,"Power Tools","Complete",0,"None",0,"No",0,4,"Match","Checklist"],
+[76,4,"Event Equipment","Complete",0,"None",0,"No",0,4,"Match","Manual"],
+[77,2,"Power Tools","Complete",0,"None",0,"No",0,5,"Match","Checklist"],
+[78,4,"Camping Gear","Complete",0,"None",0,"No",0,4,"Match","Checklist"],
+[79,2,"Kitchen Appliances","Complete",0,"None",0,"No",0,4,"Match","Manual"],
+[80,5,"Kitchen Appliances","Complete",0,"None",0,"No",0,5,"Match","Manual"],
+[81,2,"Power Tools","Complete",0,"None",0,"No",0,4,"Match","App"],
+[82,2,"Kitchen Appliances","Complete",0,"None",0,"No",0,4,"Match","App"],
+[83,3,"Kitchen Appliances","Complete",0,"None",0,"No",0,5,"Match","Checklist"],
+[84,5,"Camping Gear","Complete",0,"None",0,"No",0,4,"Match","Checklist"],
+[85,5,"Power Tools","Complete",0,"None",0,"No",0,4,"Match","Checklist"],
+[86,4,"Camping Gear","Complete",0,"None",0,"No",0,5,"Match","Checklist"],
+[87,2,"Camping Gear","Complete",0,"None",0,"No",0,4,"Match","App"],
+[88,4,"Power Tools","Complete",0,"None",0,"No",0,3,"Match","App"],
+[89,4,"Camping Gear","Complete",0,"None",0,"No",0,5,"Match","Manual"],
+[90,1,"Camping Gear","Complete",0,"None",0,"No",0,4,"Match","Checklist"],
+[91,4,"Kitchen Appliances","Complete",0,"None",0,"No",0,3,"Match","Checklist"],
+[92,4,"Power Tools","Complete",0,"None",0,"No",0,3,"Match","App"],
+[93,1,"Power Tools","Complete",0,"None",0,"No",0,5,"Match","Manual"],
+[94,1,"Power Tools","Complete",0,"None",0,"No",0,3,"Match","Manual"],
+[95,5,"Power Tools","Complete",0,"None",0,"No",0,3,"Match","Checklist"],
+[96,5,"Kitchen Appliances","Complete",0,"None",0,"No",0,4,"Match","App"],
+[97,4,"Event Equipment","Complete",0,"None",0,"No",0,3,"Match","Manual"],
+[98,3,"Camping Gear","Complete",0,"None",0,"No",0,5,"Match","App"],
+[99,3,"Power Tools","Complete",0,"None",0,"No",0,5,"Match","App"],
+[100,2,"Power Tools","Complete",0,"None",0,"No",0,4,"Match","Manual"],
+[101,1,"Camping Gear","Complete",0,"None",0,"No",0,5,"Match","Checklist"],
+[102,3,"Event Equipment","Complete",0,"None",0,"No",0,5,"Match","App"],
+[103,3,"Event Equipment","Complete",0,"None",0,"No",0,4,"Match","Manual"],
+[104,1,"Power Tools","Complete",0,"None",0,"No",0,5,"Match","Manual"],
+[105,4,"Kitchen Appliances","Complete",0,"None",0,"No",0,3,"Match","Checklist"],
+[106,5,"Camping Gear","Complete",0,"None",0,"No",0,4,"Match","App"],
+[107,2,"Kitchen Appliances","Complete",0,"None",0,"No",0,3,"Match","Manual"],
+[108,5,"Camping Gear","Complete",0,"None",0,"No",0,4,"Match","App"],
+[109,2,"Power Tools","Complete",0,"None",0,"No",0,3,"Match","App"],
+[110,1,"Event Equipment","Complete",0,"None",0,"No",0,3,"Match","App"],
+[111,3,"Power Tools","Complete",0,"None",0,"No",0,3,"Match","Manual"],
+[112,2,"Power Tools","Incomplete",3,"Accessory",53,"No",169.12,3,"Match","Checklist"],
+[113,2,"Kitchen Appliances","Complete",0,"None",0,"No",0,5,"Match","Checklist"],
+[114,4,"Kitchen Appliances","Complete",0,"None",0,"No",0,4,"Match","Manual"],
+[115,4,"Kitchen Appliances","Complete",0,"None",0,"No",0,5,"Match","Checklist"],
+[116,5,"Kitchen Appliances","Complete",0,"None",0,"No",0,4,"Match","Manual"],
+[117,5,"Camping Gear","Complete",0,"None",0,"No",0,5,"Match","App"],
+[118,5,"Kitchen Appliances","Complete",0,"None",0,"No",0,4,"Match","App"],
+[119,1,"Kitchen Appliances","Complete",0,"None",0,"No",0,5,"Match","Manual"],
+[120,1,"Camping Gear","Complete",0,"None",0,"No",0,4,"Match","Manual"],
+[136,4,"Event Equipment","Incomplete",1,"Cord",30,"Yes",310.48,1,"Match","Checklist"],
+[141,2,"Kitchen Appliances","Incomplete",1,"Attachment",27,"No",266.07,3,"Match","Checklist"],
+[150,5,"Camping Gear","Incomplete",1,"Cord",55,"No",87.55,2,"Match","Checklist"],
+[152,5,"Event Equipment","Incomplete",3,"Cord",32,"No",295.48,3,"Match","Manual"],
+[153,1,"Camping Gear","Incomplete",3,"Accessory",20,"No",241.87,3,"Match","App"],
+[160,3,"Event Equipment","Incomplete",1,"Attachment",12,"No",189.00,2,"Match","Checklist"],
+[164,1,"Event Equipment","Incomplete",2,"Accessory",76,"No",74.66,2,"Match","Manual"],
+[169,1,"Camping Gear","Incomplete",2,"Accessory",75,"No",146.97,2,"Match","App"],
+[174,2,"Kitchen Appliances","Incomplete",1,"Cord",12,"No",114.09,2,"Match","App"],
+[178,1,"Kitchen Appliances","Incomplete",1,"Attachment",59,"No",71.72,1,"Match","Manual"],
+[183,5,"Camping Gear","Incomplete",2,"Attachment",32,"No",128.22,2,"Match","Checklist"],
+[192,4,"Power Tools","Incomplete",1,"Accessory",51,"No",94.57,3,"Match","Checklist"],
+[196,1,"Power Tools","Incomplete",2,"Cord",40,"No",278.88,1,"Match","Manual"],
+[204,5,"Kitchen Appliances","Incomplete",3,"Cord",53,"No",193.81,3,"Match","Manual"],
+[217,5,"Camping Gear","Incomplete",2,"Cord",43,"No",279.39,3,"Match","App"],
+[226,4,"Power Tools","Incomplete",2,"Accessory",57,"No",165.41,2,"Match","Manual"],
+[236,1,"Kitchen Appliances","Incomplete",1,"Cord",11,"No",374.80,3,"Match","App"],
+[239,3,"Event Equipment","Incomplete",2,"Attachment",81,"No",97.72,3,"Match","Checklist"],
+[251,3,"Camping Gear","Incomplete",2,"Cord",27,"No",80.08,3,"Match","Checklist"],
+[256,5,"Kitchen Appliances","Incomplete",1,"Attachment",29,"No",275.79,2,"Match","Checklist"],
+[258,5,"Kitchen Appliances","Incomplete",2,"Attachment",12,"No",162.73,2,"Mismatch","Manual"],
+[261,5,"Event Equipment","Incomplete",3,"Accessory",75,"No",30.89,1,"Match","App"],
+[280,3,"Camping Gear","Incomplete",2,"Accessory",25,"No",359.84,2,"Match","Manual"],
+[281,4,"Camping Gear","Incomplete",2,"Cord",22,"No",365.38,2,"Match","Checklist"],
+[290,5,"Kitchen Appliances","Incomplete",1,"Attachment",21,"No",50.85,1,"Match","App"],
+[297,3,"Kitchen Appliances","Incomplete",2,"Accessory",45,"Yes",138.73,2,"Match","Manual"],
+[299,2,"Kitchen Appliances","Incomplete",1,"Accessory",13,"No",390.88,1,"Match","Checklist"],
+[304,4,"Power Tools","Incomplete",2,"Cord",12,"No",268.24,2,"Match","App"],
+[307,5,"Camping Gear","Incomplete",3,"Attachment",45,"No",357.34,2,"Match","App"],
+[310,2,"Event Equipment","Incomplete",3,"Accessory",29,"No",331.89,1,"Match","App"],
+[317,5,"Power Tools","Incomplete",2,"Attachment",19,"No",25.37,2,"Match","Checklist"],
+[318,4,"Kitchen Appliances","Incomplete",3,"Cord",21,"No",317.50,2,"Mismatch","App"],
+[321,2,"Camping Gear","Incomplete",2,"Accessory",44,"No",294.53,1,"Match","App"],
+[329,3,"Power Tools","Incomplete",3,"Attachment",63,"No",222.68,1,"Match","Checklist"],
+[336,5,"Camping Gear","Incomplete",3,"Attachment",63,"No",295.50,2,"Mismatch","Manual"],
+[342,4,"Event Equipment","Incomplete",2,"Accessory",20,"No",191.65,2,"Match","Manual"],
+[347,5,"Event Equipment","Incomplete",2,"Accessory",77,"No",38.50,3,"Match","Checklist"],
+[348,2,"Camping Gear","Incomplete",2,"Cord",61,"No",171.16,2,"Match","Checklist"],
+[349,1,"Event Equipment","Incomplete",2,"Attachment",79,"No",365.93,2,"Match","Checklist"],
+[372,3,"Camping Gear","Incomplete",1,"Accessory",12,"No",394.89,3,"Match","App"],
+[384,3,"Camping Gear","Incomplete",2,"Attachment",44,"No",303.68,3,"Match","Checklist"],
+[385,4,"Camping Gear","Incomplete",3,"Cord",79,"No",325.68,3,"Match","Manual"],
+[387,2,"Camping Gear","Incomplete",2,"Accessory",36,"No",105.54,2,"Match","Manual"],
+[398,2,"Kitchen Appliances","Incomplete",1,"Accessory",63,"No",31.62,1,"Match","Manual"],
+[399,5,"Kitchen Appliances","Incomplete",2,"Accessory",10,"No",362.09,2,"Match","Manual"],
+[400,2,"Power Tools","Incomplete",3,"Accessory",50,"No",198.35,3,"Match","Checklist"],
+[403,3,"Camping Gear","Incomplete",3,"Cord",79,"No",375.28,3,"Match","Checklist"],
+[411,2,"Kitchen Appliances","Incomplete",3,"Attachment",41,"No",62.25,2,"Match","Manual"],
+[420,2,"Kitchen Appliances","Incomplete",1,"Accessory",53,"No",333.17,2,"Match","App"],
+[437,4,"Power Tools","Incomplete",2,"Cord",62,"No",100.69,2,"Match","Checklist"],
+[449,1,"Event Equipment","Incomplete",1,"Attachment",27,"No",100.80,1,"Match","Manual"],
+[463,1,"Event Equipment","Incomplete",1,"Cord",66,"No",337.22,2,"Match","App"],
+[476,4,"Event Equipment","Incomplete",2,"Accessory",40,"No",49.78,2,"Match","Checklist"],
+[480,1,"Power Tools","Incomplete",1,"Accessory",59,"Yes",140.73,3,"Match","Manual"],
+[482,5,"Event Equipment","Incomplete",3,"Attachment",62,"No",155.41,1,"Match","Checklist"],
+[486,4,"Kitchen Appliances","Incomplete",2,"Cord",60,"No",87.61,2,"Match","App"],
+[495,4,"Camping Gear","Incomplete",2,"Cord",62,"No",234.45,2,"Match","Checklist"],
+[499,2,"Power Tools","Incomplete",2,"Accessory",52,"No",89.22,3,"Mismatch","Manual"],
+[500,1,"Kitchen Appliances","Incomplete",1,"Accessory",35,"No",41.20,3,"Match","App"],
+[506,2,"Event Equipment","Incomplete",3,"Accessory",73,"No",211.41,2,"Match","Manual"],
+[517,5,"Kitchen Appliances","Incomplete",1,"Cord",70,"No",335.35,3,"Match","Checklist"],
+[523,2,"Camping Gear","Incomplete",1,"Cord",10,"No",277.31,1,"Match","Manual"],
+[524,1,"Event Equipment","Incomplete",1,"Attachment",49,"No",356.11,3,"Match","App"],
+[526,2,"Kitchen Appliances","Incomplete",2,"Attachment",74,"No",352.05,1,"Match","Checklist"],
+[539,5,"Power Tools","Incomplete",1,"Attachment",56,"No",311.73,2,"Match","App"],
+[541,5,"Power Tools","Incomplete",1,"Accessory",44,"No",182.16,3,"Match","Checklist"],
+[548,4,"Power Tools","Incomplete",3,"Accessory",21,"No",240.80,1,"Mismatch","Manual"],
+[554,3,"Event Equipment","Incomplete",2,"Attachment",39,"No",86.29,1,"Match","App"],
+[568,5,"Power Tools","Incomplete",1,"Cord",10,"No",104.89,3,"Match","Manual"],
+[574,2,"Power Tools","Incomplete",2,"Attachment",67,"No",219.28,2,"Match","Checklist"],
+[585,1,"Camping Gear","Incomplete",3,"Attachment",63,"No",283.85,2,"Match","Checklist"],
+[586,4,"Kitchen Appliances","Incomplete",2,"Attachment",39,"No",295.47,1,"Match","Checklist"],
+[587,4,"Kitchen Appliances","Incomplete",3,"Attachment",86,"No",172.47,2,"Match","Manual"],
+[592,1,"Camping Gear","Incomplete",3,"Attachment",36,"No",260.73,2,"Match","Manual"],
+[593,3,"Kitchen Appliances","Incomplete",3,"Cord",43,"No",335.90,3,"Mismatch","Manual"],
+[601,3,"Power Tools","Incomplete",1,"Accessory",32,"No",289.97,3,"Mismatch","Manual"],
+[612,3,"Kitchen Appliances","Incomplete",1,"Attachment",22,"No",236.39,1,"Mismatch","Manual"],
+[638,3,"Camping Gear","Incomplete",1,"Attachment",69,"No",199.87,2,"Match","Manual"],
+[648,2,"Camping Gear","Incomplete",2,"Cord",78,"Yes",344.60,2,"Match","App"],
+[651,2,"Power Tools","Incomplete",3,"Cord",61,"No",396.85,3,"Match","Checklist"],
+[655,4,"Event Equipment","Incomplete",2,"Attachment",47,"No",399.76,2,"Match","App"],
+[664,2,"Camping Gear","Incomplete",2,"Accessory",12,"No",201.80,3,"Match","Checklist"],
+[672,5,"Power Tools","Incomplete",1,"Accessory",83,"No",24.82,1,"Mismatch","App"],
+[681,3,"Camping Gear","Incomplete",1,"Cord",29,"No",301.53,3,"Match","Checklist"],
+[683,5,"Camping Gear","Incomplete",3,"Attachment",38,"No",226.93,1,"Match","Checklist"],
+[685,3,"Camping Gear","Incomplete",1,"Attachment",36,"No",20.33,1,"Match","Manual"],
+[690,2,"Event Equipment","Incomplete",2,"Attachment",74,"No",332.43,2,"Mismatch","App"],
+[701,4,"Kitchen Appliances","Incomplete",1,"Attachment",10,"No",154.42,3,"Match","Checklist"],
+[704,4,"Kitchen Appliances","Incomplete",1,"Attachment",49,"No",78.33,1,"Match","Manual"],
+[710,5,"Power Tools","Incomplete",3,"Attachment",79,"No",26.61,2,"Mismatch","Checklist"],
+[713,5,"Kitchen Appliances","Incomplete",1,"Attachment",73,"No",349.78,3,"Match","App"],
+[714,1,"Kitchen Appliances","Incomplete",1,"Accessory",67,"No",232.58,3,"Match","App"],
+[716,3,"Event Equipment","Incomplete",1,"Accessory",25,"No",158.05,3,"Match","Checklist"],
+[719,2,"Kitchen Appliances","Incomplete",1,"Accessory",82,"No",206.14,1,"Match","App"],
+[723,4,"Kitchen Appliances","Incomplete",3,"Accessory",72,"No",397.18,2,"Match","App"],
+[725,2,"Event Equipment","Incomplete",2,"Attachment",86,"No",125.35,1,"Match","App"],
+[736,1,"Kitchen Appliances","Incomplete",3,"Accessory",61,"No",215.71,3,"Match","Checklist"],
+[740,3,"Kitchen Appliances","Incomplete",3,"Attachment",74,"No",227.66,1,"Match","Checklist"],
+[751,1,"Event Equipment","Incomplete",3,"Attachment",89,"No",298.85,1,"Match","Manual"],
+[752,1,"Kitchen Appliances","Incomplete",1,"Accessory",38,"No",116.13,3,"Match","Manual"],
+[755,3,"Camping Gear","Incomplete",2,"Cord",58,"No",384.04,3,"Match","App"],
+[756,3,"Kitchen Appliances","Incomplete",3,"Attachment",89,"No",77.65,3,"Match","App"],
+[757,2,"Kitchen Appliances","Incomplete",1,"Attachment",81,"No",49.78,1,"Match","Manual"],
+[759,5,"Power Tools","Incomplete",2,"Attachment",21,"No",301.19,3,"Match","Checklist"],
+[763,4,"Camping Gear","Incomplete",2,"Accessory",17,"No",278.73,3,"Match","Manual"],
+[765,3,"Power Tools","Incomplete",2,"Attachment",18,"No",72.63,3,"Mismatch","App"],
+[769,4,"Event Equipment","Incomplete",2,"Cord",68,"No",327.13,1,"Match","App"],
+[775,4,"Camping Gear","Incomplete",1,"Cord",77,"Yes",61.65,2,"Match","Manual"],
+[781,4,"Power Tools","Incomplete",2,"Cord",39,"No",163.02,3,"Match","Checklist"],
+[805,2,"Kitchen Appliances","Incomplete",3,"Cord",32,"No",64.72,3,"Match","Manual"],
+[811,5,"Kitchen Appliances","Incomplete",2,"Accessory",70,"No",118.57,1,"Match","App"],
+[812,3,"Camping Gear","Incomplete",3,"Accessory",70,"No",340.68,1,"Mismatch","App"],
+[822,1,"Camping Gear","Incomplete",1,"Accessory",45,"No",355.92,1,"Match","Manual"],
+[824,2,"Power Tools","Incomplete",1,"Attachment",45,"No",395.98,2,"Match","Manual"],
+[871,4,"Event Equipment","Incomplete",2,"Attachment",61,"No",33.61,1,"Match","Checklist"],
+[872,4,"Power Tools","Incomplete",1,"Attachment",11,"No",284.61,1,"Match","App"],
+[880,2,"Camping Gear","Incomplete",2,"Attachment",41,"No",150.39,2,"Mismatch","Manual"],
+[886,2,"Event Equipment","Incomplete",2,"Cord",79,"No",64.49,1,"Match","Checklist"],
+[906,5,"Event Equipment","Incomplete",1,"Accessory",81,"No",339.42,2,"Match","Manual"],
+[912,4,"Power Tools","Incomplete",1,"Accessory",31,"No",206.31,1,"Match","Manual"],
+[913,4,"Event Equipment","Incomplete",1,"Cord",38,"No",329.92,3,"Mismatch","Checklist"],
+[916,2,"Event Equipment","Incomplete",2,"Attachment",83,"No",355.54,3,"Match","Checklist"],
+[925,1,"Power Tools","Incomplete",2,"Accessory",78,"No",199.60,1,"Match","App"],
+[926,1,"Event Equipment","Incomplete",2,"Accessory",63,"No",78.76,2,"Match","Checklist"],
+[929,4,"Power Tools","Incomplete",1,"Accessory",31,"No",245.34,1,"Match","App"],
+[934,4,"Event Equipment","Incomplete",1,"Cord",49,"No",25.29,1,"Match","App"],
+[939,5,"Event Equipment","Incomplete",3,"Accessory",19,"No",299.83,3,"Match","App"],
+[979,2,"Power Tools","Incomplete",1,"Attachment",83,"Yes",40.38,2,"Match","App"],
+[981,5,"Power Tools","Incomplete",2,"Accessory",38,"No",252.96,3,"Match","App"],
+[986,1,"Camping Gear","Incomplete",2,"Cord",79,"No",244.05,2,"Mismatch","Manual"],
+[995,4,"Power Tools","Incomplete",3,"Accessory",83,"No",160.55,1,"Match","Manual"],
+[1003,2,"Power Tools","Incomplete",2,"Attachment",77,"No",289.61,2,"Match","Checklist"],
+[1004,2,"Camping Gear","Incomplete",1,"Accessory",89,"No",37.13,1,"Match","Checklist"],
+[1006,5,"Camping Gear","Incomplete",3,"Accessory",10,"Yes",311.38,1,"Match","Checklist"],
+[1009,5,"Power Tools","Incomplete",2,"Cord",20,"No",366.36,2,"Match","Manual"],
+[1010,2,"Power Tools","Incomplete",2,"Attachment",26,"No",34.13,2,"Mismatch","Manual"],
+[1018,1,"Camping Gear","Incomplete",2,"Cord",20,"No",138.09,2,"Match","Checklist"],
+[1022,4,"Power Tools","Incomplete",3,"Attachment",60,"No",183.78,2,"Match","Checklist"],
+[1031,2,"Camping Gear","Incomplete",3,"Attachment",73,"No",90.02,1,"Match","App"],
+[1037,4,"Camping Gear","Incomplete",1,"Cord",29,"No",255.99,2,"Match","Manual"],
+[1043,5,"Camping Gear","Incomplete",1,"Attachment",39,"No",49.49,2,"Match","Checklist"],
+[1051,2,"Camping Gear","Incomplete",3,"Attachment",50,"Yes",41.25,2,"Match","App"],
+[1052,2,"Power Tools","Incomplete",1,"Attachment",70,"No",147.08,3,"Match","Manual"],
+[1056,4,"Power Tools","Incomplete",3,"Accessory",61,"No",187.83,1,"Match","Checklist"],
+[1060,2,"Event Equipment","Incomplete",2,"Attachment",67,"No",278.73,3,"Match","App"],
+[1073,4,"Camping Gear","Incomplete",1,"Cord",83,"No",29.55,2,"Match","Manual"],
+[1075,4,"Power Tools","Incomplete",2,"Attachment",58,"No",118.14,1,"Match","Checklist"],
+[1081,1,"Kitchen Appliances","Incomplete",2,"Attachment",30,"No",245.31,1,"Match","Checklist"],
+[1085,4,"Event Equipment","Incomplete",1,"Accessory",23,"No",288.81,1,"Match","App"],
+[1094,4,"Camping Gear","Incomplete",1,"Cord",58,"Yes",318.64,1,"Match","Checklist"],
+[1096,2,"Event Equipment","Incomplete",1,"Attachment",35,"No",346.57,3,"Match","Manual"],
+[1100,3,"Camping Gear","Incomplete",1,"Attachment",83,"No",253.37,3,"Match","Checklist"],
+[1124,4,"Kitchen Appliances","Incomplete",1,"Attachment",19,"Yes",393.09,2,"Match","Checklist"],
+[1130,5,"Kitchen Appliances","Incomplete",3,"Accessory",47,"No",379.66,1,"Match","App"],
+[1131,5,"Kitchen Appliances","Incomplete",2,"Cord",82,"No",33.73,1,"Mismatch","Manual"],
+[1134,2,"Camping Gear","Incomplete",3,"Attachment",37,"No",262.05,2,"Match","Manual"],
+[1142,3,"Power Tools","Incomplete",2,"Attachment",77,"No",351.93,3,"Mismatch","Manual"],
+[1147,4,"Event Equipment","Incomplete",2,"Cord",64,"No",392.76,3,"Match","App"],
+[1151,5,"Power Tools","Incomplete",3,"Accessory",11,"No",308.39,1,"Match","App"],
+[1157,3,"Camping Gear","Incomplete",1,"Accessory",31,"No",354.64,1,"Match","App"],
+[1158,5,"Kitchen Appliances","Incomplete",2,"Attachment",76,"No",268.88,3,"Match","Manual"],
+[1172,1,"Power Tools","Incomplete",2,"Cord",57,"No",112.79,3,"Match","App"],
+[1175,1,"Power Tools","Incomplete",1,"Accessory",28,"No",293.74,3,"Match","App"],
+[1182,3,"Camping Gear","Incomplete",1,"Accessory",62,"No",206.37,2,"Match","Manual"],
+[1191,1,"Event Equipment","Incomplete",2,"Cord",36,"No",20.72,2,"Match","App"],
+[1217,2,"Kitchen Appliances","Incomplete",2,"Cord",18,"No",76.96,1,"Mismatch","App"],
+[1242,1,"Camping Gear","Incomplete",1,"Accessory",10,"No",155.59,2,"Match","Manual"],
+[1244,4,"Power Tools","Incomplete",1,"Attachment",11,"No",310.94,2,"Match","App"],
+[1260,2,"Event Equipment","Incomplete",1,"Attachment",73,"No",311.34,3,"Match","App"],
+[1261,1,"Kitchen Appliances","Incomplete",1,"Cord",72,"No",378.55,3,"Match","Checklist"],
+[1262,1,"Camping Gear","Incomplete",1,"Attachment",38,"No",183.12,3,"Match","Checklist"],
+[1267,1,"Power Tools","Incomplete",3,"Cord",41,"No",162.86,2,"Match","Checklist"],
+[1289,1,"Camping Gear","Incomplete",2,"Attachment",36,"Yes",38.28,3,"Match","App"],
+[1303,1,"Event Equipment","Incomplete",2,"Cord",23,"No",324.99,3,"Match","App"],
+[1312,1,"Camping Gear","Incomplete",2,"Cord",20,"No",211.23,3,"Match","Checklist"],
+[1315,3,"Kitchen Appliances","Incomplete",3,"Cord",81,"No",264.98,2,"Match","Manual"],
+[1321,3,"Camping Gear","Incomplete",1,"Cord",77,"No",362.53,3,"Match","App"],
+[1326,5,"Kitchen Appliances","Incomplete",2,"Accessory",89,"No",295.09,3,"Match","App"],
+[1327,5,"Camping Gear","Incomplete",2,"Attachment",70,"No",187.61,1,"Match","Manual"],
+[1341,1,"Event Equipment","Incomplete",2,"Accessory",17,"No",252.71,1,"Match","App"],
+[1342,2,"Power Tools","Incomplete",3,"Cord",48,"Yes",245.45,3,"Match","App"],
+[1344,4,"Camping Gear","Incomplete",2,"Accessory",65,"No",204.79,2,"Match","App"],
+[1349,1,"Camping Gear","Incomplete",3,"Accessory",18,"No",74.13,3,"Match","App"],
+[1356,1,"Kitchen Appliances","Incomplete",3,"Attachment",71,"No",326.94,3,"Match","Manual"],
+[1364,5,"Event Equipment","Incomplete",1,"Accessory",48,"No",321.49,1,"Mismatch","App"],
+[1373,5,"Event Equipment","Incomplete",2,"Accessory",34,"No",192.36,3,"Match","Checklist"],
+[1380,1,"Camping Gear","Incomplete",1,"Accessory",33,"No",44.43,2,"Match","Manual"],
+[1407,3,"Camping Gear","Incomplete",3,"Accessory",76,"No",105.33,2,"Match","Manual"],
+[1408,2,"Event Equipment","Incomplete",1,"Attachment",26,"No",191.20,1,"Match","Checklist"],
+[1419,1,"Kitchen Appliances","Incomplete",1,"Attachment",56,"No",267.30,3,"Match","Checklist"],
+[1424,3,"Power Tools","Incomplete",1,"Attachment",37,"No",377.08,2,"Match","Checklist"],
+[1430,4,"Power Tools","Incomplete",3,"Accessory",79,"No",121.90,3,"Mismatch","Manual"],
+[1440,2,"Power Tools","Incomplete",1,"Accessory",43,"No",350.93,2,"Match","App"],
+[1445,2,"Kitchen Appliances","Incomplete",1,"Accessory",70,"No",236.55,1,"Match","Checklist"],
+[1450,2,"Power Tools","Incomplete",3,"Cord",49,"No",163.07,1,"Match","App"],
+[1457,1,"Event Equipment","Incomplete",1,"Attachment",47,"No",261.56,1,"Match","Manual"],
+[1462,3,"Kitchen Appliances","Incomplete",2,"Accessory",71,"No",83.04,2,"Match","Checklist"],
+[1463,1,"Event Equipment","Incomplete",3,"Cord",59,"No",166.74,2,"Mismatch","App"],
+[1490,4,"Camping Gear","Incomplete",1,"Attachment",55,"No",342.50,2,"Match","Manual"],
+[1491,4,"Kitchen Appliances","Incomplete",3,"Attachment",46,"No",213.35,1,"Match","Checklist"],
+[1519,5,"Camping Gear","Incomplete",2,"Attachment",73,"No",59.52,1,"Match","Manual"],
+[1527,4,"Event Equipment","Incomplete",1,"Accessory",55,"Yes",79.97,2,"Match","App"],
+[1531,3,"Event Equipment","Incomplete",1,"Accessory",37,"No",295.26,3,"Mismatch","Checklist"],
+[1533,5,"Event Equipment","Incomplete",3,"Attachment",52,"No",224.71,2,"Match","Checklist"],
+[1542,2,"Camping Gear","Incomplete",2,"Cord",66,"No",300.36,1,"Match","Checklist"],
+[1545,5,"Power Tools","Incomplete",1,"Attachment",51,"No",318.29,1,"Match","Checklist"],
+[1552,3,"Event Equipment","Incomplete",3,"Cord",32,"No",176.39,2,"Match","Checklist"],
+[1580,5,"Camping Gear","Incomplete",1,"Accessory",29,"No",389.48,3,"Mismatch","App"],
+[1587,3,"Power Tools","Incomplete",3,"Accessory",38,"No",187.73,3,"Match","Checklist"],
+[1589,3,"Kitchen Appliances","Incomplete",2,"Cord",52,"No",40.01,1,"Match","App"],
+[1595,5,"Camping Gear","Incomplete",3,"Cord",87,"No",118.76,3,"Match","Manual"],
+[1597,4,"Event Equipment","Incomplete",1,"Accessory",72,"No",382.41,3,"Match","App"],
+[1598,5,"Event Equipment","Incomplete",2,"Accessory",64,"No",125.96,1,"Mismatch","App"],
+[1601,3,"Power Tools","Incomplete",3,"Accessory",66,"No",343.38,2,"Match","App"],
+[1603,5,"Event Equipment","Incomplete",1,"Attachment",16,"No",254.36,1,"Match","Manual"],
+[1608,3,"Kitchen Appliances","Incomplete",1,"Accessory",50,"No",313.03,1,"Match","App"],
+[1612,5,"Camping Gear","Incomplete",2,"Cord",45,"No",103.24,2,"Match","Manual"],
+[1616,2,"Camping Gear","Incomplete",2,"Accessory",22,"No",70.86,1,"Match","Manual"],
+[1617,1,"Power Tools","Incomplete",1,"Accessory",76,"No",367.18,3,"Match","App"],
+[1619,2,"Kitchen Appliances","Incomplete",1,"Attachment",73,"No",163.77,1,"Match","Checklist"],
+[1623,2,"Kitchen Appliances","Incomplete",3,"Cord",42,"No",125.41,1,"Match","App"],
+[1628,1,"Power Tools","Incomplete",2,"Attachment",46,"No",35.10,2,"Match","App"],
+[1635,5,"Camping Gear","Incomplete",3,"Accessory",76,"No",41.28,1,"Match","Checklist"],
+[1643,4,"Power Tools","Incomplete",2,"Accessory",71,"No",328.13,1,"Match","Manual"],
+[1644,5,"Kitchen Appliances","Incomplete",2,"Accessory",57,"No",62.52,1,"Match","Checklist"],
+[1645,5,"Power Tools","Incomplete",1,"Accessory",55,"No",130.60,2,"Match","Manual"],
+[1650,5,"Power Tools","Incomplete",1,"Attachment",69,"No",153.92,1,"Match","Manual"],
+[1651,1,"Camping Gear","Incomplete",1,"Attachment",44,"No",209.22,3,"Match","Checklist"],
+[1652,3,"Kitchen Appliances","Incomplete",3,"Attachment",28,"Yes",298.52,1,"Match","Manual"],
+[1659,1,"Power Tools","Incomplete",2,"Cord",55,"No",371.86,3,"Match","Checklist"],
+[1661,1,"Event Equipment","Incomplete",2,"Cord",84,"No",111.23,2,"Match","Checklist"],
+[1662,5,"Camping Gear","Incomplete",2,"Cord",61,"No",68.85,1,"Match","App"],
+[1666,3,"Kitchen Appliances","Incomplete",2,"Cord",80,"No",240.76,3,"Match","Manual"],
+[1668,3,"Kitchen Appliances","Incomplete",2,"Accessory",78,"No",198.86,1,"Match","App"],
+[1672,1,"Kitchen Appliances","Incomplete",3,"Attachment",74,"No",102.54,1,"Match","Manual"],
+[1747,4,"Power Tools","Incomplete",2,"Cord",44,"No",292.39,2,"Match","App"],
+[1753,1,"Kitchen Appliances","Incomplete",1,"Attachment",26,"Yes",127.10,2,"Match","Manual"],
+[1767,3,"Kitchen Appliances","Incomplete",2,"Accessory",80,"No",71.37,3,"Match","Checklist"],
+[1774,4,"Event Equipment","Incomplete",1,"Accessory",66,"No",286.81,2,"Mismatch","Checklist"],
+[1781,4,"Power Tools","Incomplete",2,"Cord",39,"No",163.02,3,"Match","Checklist"],
+[1785,1,"Kitchen Appliances","Incomplete",3,"Attachment",28,"No",380.36,2,"Match","Checklist"],
+[1791,3,"Camping Gear","Incomplete",1,"Cord",83,"No",204.68,1,"Match","App"],
+[1803,2,"Camping Gear","Incomplete",2,"Cord",18,"No",375.89,1,"Match","Manual"],
+[1809,5,"Event Equipment","Incomplete",3,"Attachment",38,"No",293.36,3,"Match","Checklist"],
+[1811,5,"Kitchen Appliances","Incomplete",3,"Attachment",81,"No",154.17,3,"Match","App"],
+[1813,3,"Power Tools","Incomplete",3,"Cord",32,"No",280.67,3,"Match","Manual"],
+[1842,1,"Camping Gear","Incomplete",1,"Attachment",79,"No",32.21,3,"Match","Checklist"],
+[1844,5,"Camping Gear","Incomplete",3,"Cord",87,"No",346.93,3,"Match","Checklist"],
+[1856,1,"Camping Gear","Incomplete",3,"Attachment",10,"No",118.36,2,"Match","Manual"],
+[1861,3,"Kitchen Appliances","Incomplete",1,"Attachment",25,"Yes",259.00,2,"Match","App"],
+[1874,5,"Event Equipment","Incomplete",1,"Cord",23,"No",209.76,2,"Match","App"],
+[1887,5,"Kitchen Appliances","Incomplete",1,"Cord",43,"No",357.68,1,"Match","App"],
+[1888,2,"Kitchen Appliances","Incomplete",1,"Cord",47,"No",278.70,1,"Match","Manual"],
+[1900,5,"Camping Gear","Incomplete",1,"Accessory",86,"No",259.02,3,"Match","Manual"],
+[1909,4,"Event Equipment","Incomplete",1,"Accessory",38,"No",45.79,2,"Match","App"],
+[1923,5,"Camping Gear","Incomplete",3,"Attachment",18,"No",34.60,3,"Match","App"],
+[1927,1,"Camping Gear","Incomplete",1,"Accessory",63,"No",170.68,1,"Mismatch","App"],
+[1928,1,"Kitchen Appliances","Incomplete",3,"Cord",76,"No",319.62,3,"Match","Manual"],
+[1933,4,"Event Equipment","Incomplete",1,"Accessory",56,"No",343.34,1,"Match","Manual"],
+[1938,5,"Kitchen Appliances","Incomplete",3,"Accessory",12,"No",95.37,2,"Match","Manual"],
+[1944,5,"Camping Gear","Incomplete",2,"Accessory",37,"No",261.86,3,"Match","Manual"],
+[1950,4,"Power Tools","Incomplete",1,"Accessory",81,"No",372.75,3,"Match","App"],
+[1958,5,"Event Equipment","Incomplete",2,"Cord",80,"No",182.45,3,"Match","App"],
+[1965,4,"Kitchen Appliances","Incomplete",1,"Accessory",48,"No",111.07,3,"Match","App"],
+[1988,4,"Kitchen Appliances","Incomplete",3,"Attachment",69,"No",152.93,1,"Match","Checklist"],
+[1989,2,"Kitchen Appliances","Incomplete",2,"Attachment",60,"No",117.33,1,"Mismatch","App"],
+[1997,3,"Camping Gear","Incomplete",2,"Cord",67,"No",343.46,2,"Match","Manual"],
+[2004,1,"Power Tools","Incomplete",3,"Accessory",22,"No",325.08,2,"Match","Manual"],
+[2027,5,"Kitchen Appliances","Incomplete",3,"Accessory",88,"No",274.70,2,"Match","Manual"],
+[2031,3,"Camping Gear","Incomplete",1,"Cord",50,"No",37.89,2,"Match","Manual"],
+[2042,2,"Power Tools","Incomplete",3,"Attachment",58,"No",132.73,3,"Match","App"],
+[2047,4,"Camping Gear","Incomplete",1,"Accessory",46,"No",265.32,1,"Match","Manual"],
+[2048,4,"Camping Gear","Incomplete",1,"Accessory",67,"No",34.01,3,"Match","Manual"],
+[2050,4,"Event Equipment","Incomplete",2,"Cord",73,"No",96.60,1,"Match","Checklist"],
+[2059,1,"Power Tools","Incomplete",3,"Cord",62,"No",56.17,1,"Match","Checklist"],
+[2060,5,"Camping Gear","Incomplete",3,"Attachment",22,"No",299.24,1,"Match","App"],
+[2070,3,"Camping Gear","Incomplete",1,"Accessory",21,"No",393.62,3,"Match","App"],
+[2072,3,"Power Tools","Incomplete",2,"Accessory",42,"No",366.51,1,"Match","Manual"],
+[2076,4,"Kitchen Appliances","Incomplete",3,"Cord",28,"No",45.30,2,"Match","Checklist"],
+[2093,3,"Camping Gear","Incomplete",1,"Accessory",46,"No",169.89,1,"Match","Manual"],
+[2096,5,"Kitchen Appliances","Incomplete",3,"Attachment",61,"No",72.82,1,"Match","App"],
+[2102,2,"Event Equipment","Incomplete",1,"Attachment",34,"No",264.82,1,"Match","Checklist"],
+[2105,4,"Power Tools","Incomplete",1,"Accessory",81,"No",135.41,1,"Match","Manual"],
+[2106,3,"Kitchen Appliances","Incomplete",2,"Attachment",39,"No",122.57,3,"Match","Checklist"],
+[2112,4,"Kitchen Appliances","Incomplete",1,"Accessory",23,"No",89.51,3,"Match","App"],
+[2116,2,"Camping Gear","Incomplete",1,"Cord",60,"No",133.41,2,"Mismatch","Manual"],
+[2117,1,"Camping Gear","Incomplete",2,"Attachment",45,"No",47.62,2,"Match","Manual"],
+[2119,4,"Power Tools","Incomplete",2,"Accessory",47,"Yes",136.06,1,"Match","Checklist"],
+[2120,5,"Event Equipment","Incomplete",3,"Cord",84,"No",355.60,1,"Match","App"],
+[2122,1,"Power Tools","Incomplete",1,"Cord",60,"No",399.91,1,"Match","Checklist"],
+[2129,2,"Kitchen Appliances","Incomplete",2,"Accessory",50,"No",339.52,3,"Match","Manual"],
+[2135,1,"Camping Gear","Incomplete",3,"Accessory",84,"No",102.34,3,"Match","App"],
+[2154,1,"Kitchen Appliances","Incomplete",3,"Attachment",30,"No",229.27,2,"Match","Manual"],
+[2178,4,"Event Equipment","Incomplete",2,"Cord",26,"No",393.45,3,"Match","Manual"],
+[2185,3,"Kitchen Appliances","Incomplete",2,"Attachment",75,"No",156.63,1,"Match","Checklist"],
+[2198,2,"Kitchen Appliances","Incomplete",3,"Cord",26,"No",189.48,3,"Match","Manual"],
+[2209,2,"Camping Gear","Incomplete",3,"Accessory",61,"No",112.24,2,"Match","Checklist"],
+[2217,5,"Camping Gear","Incomplete",1,"Attachment",84,"No",123.34,2,"Match","Manual"],
+[2218,2,"Camping Gear","Incomplete",1,"Attachment",20,"No",76.38,2,"Match","Manual"],
+[2228,4,"Power Tools","Incomplete",3,"Accessory",80,"No",273.88,3,"Match","App"],
+[2230,5,"Power Tools","Incomplete",2,"Accessory",13,"Yes",123.30,2,"Match","App"],
+[2233,1,"Event Equipment","Incomplete",3,"Accessory",69,"No",197.12,2,"Match","Manual"],
+[2246,2,"Kitchen Appliances","Incomplete",3,"Cord",60,"No",85.57,1,"Match","Checklist"],
+[2256,1,"Kitchen Appliances","Incomplete",1,"Cord",45,"No",239.69,2,"Match","Manual"],
+[2263,3,"Power Tools","Incomplete",2,"Attachment",25,"No",287.05,2,"Match","Manual"],
+[2275,2,"Event Equipment","Incomplete",2,"Attachment",50,"No",56.69,2,"Mismatch","Manual"],
+[2279,1,"Power Tools","Incomplete",2,"Accessory",47,"No",373.26,3,"Match","Checklist"],
+[2283,5,"Event Equipment","Incomplete",1,"Accessory",86,"No",146.09,1,"Match","Manual"],
+[2284,2,"Power Tools","Incomplete",1,"Accessory",83,"No",314.71,1,"Match","Manual"],
+[2300,5,"Power Tools","Incomplete",2,"Attachment",88,"No",278.12,3,"Match","App"],
+[2301,2,"Kitchen Appliances","Incomplete",1,"Attachment",43,"No",250.64,2,"Match","Manual"],
+[2313,1,"Power Tools","Incomplete",3,"Cord",25,"No",177.90,2,"Match","Checklist"],
+[2319,2,"Event Equipment","Incomplete",2,"Cord",57,"No",298.61,2,"Mismatch","Checklist"],
+[2341,5,"Power Tools","Incomplete",3,"Accessory",21,"No",332.06,1,"Match","Manual"],
+[2343,1,"Event Equipment","Incomplete",2,"Accessory",24,"No",78.79,2,"Match","Checklist"],
+[2346,3,"Event Equipment","Incomplete",1,"Accessory",12,"No",61.42,1,"Match","App"],
+[2356,2,"Event Equipment","Incomplete",1,"Cord",36,"No",392.98,1,"Mismatch","App"],
+[2357,2,"Event Equipment","Incomplete",3,"Cord",20,"No",40.46,1,"Match","Manual"],
+[2359,3,"Kitchen Appliances","Incomplete",2,"Accessory",17,"No",199.16,3,"Match","Manual"],
+[2363,3,"Power Tools","Incomplete",3,"Accessory",23,"No",116.45,2,"Match","Manual"],
+[2368,1,"Power Tools","Incomplete",3,"Cord",29,"No",334.78,1,"Match","Checklist"],
+[2369,4,"Camping Gear","Incomplete",2,"Cord",58,"No",137.02,3,"Match","App"],
+[2375,1,"Power Tools","Incomplete",3,"Accessory",72,"No",248.18,3,"Match","App"],
+[2378,2,"Event Equipment","Incomplete",3,"Accessory",35,"Yes",241.20,3,"Match","Manual"],
+[2379,1,"Camping Gear","Incomplete",1,"Cord",83,"No",336.62,3,"Match","Manual"],
+[2380,4,"Kitchen Appliances","Incomplete",2,"Attachment",43,"No",192.50,3,"Match","Manual"],
+[2388,5,"Event Equipment","Incomplete",3,"Cord",18,"No",318.31,1,"Match","Manual"],
+[2392,1,"Camping Gear","Incomplete",2,"Attachment",44,"No",118.04,3,"Match","Checklist"],
+[2405,2,"Event Equipment","Incomplete",3,"Attachment",85,"No",230.29,2,"Match","App"],
+[2406,4,"Power Tools","Incomplete",3,"Attachment",30,"No",79.53,2,"Match","Checklist"],
+[2413,5,"Camping Gear","Incomplete",3,"Cord",53,"No",37.24,2,"Match","Checklist"],
+[2419,3,"Power Tools","Incomplete",2,"Attachment",36,"No",317.10,3,"Mismatch","Checklist"],
+[2424,4,"Power Tools","Incomplete",2,"Attachment",89,"No",38.07,1,"Match","Checklist"],
+[2429,4,"Kitchen Appliances","Incomplete",1,"Accessory",84,"No",268.40,1,"Match","Checklist"],
+[2439,5,"Kitchen Appliances","Incomplete",2,"Attachment",83,"No",124.89,2,"Match","Checklist"],
+[2442,3,"Camping Gear","Incomplete",1,"Accessory",49,"No",164.58,1,"Match","Manual"],
+[2452,2,"Power Tools","Incomplete",2,"Cord",23,"No",309.07,1,"Match","Manual"],
+[2467,2,"Power Tools","Incomplete",2,"Cord",35,"No",188.03,1,"Match","Checklist"],
+[2486,1,"Kitchen Appliances","Incomplete",2,"Accessory",80,"No",257.30,2,"Match","Checklist"],
+[2487,4,"Power Tools","Incomplete",1,"Accessory",19,"No",280.52,2,"Match","App"]
+];
+
+// cols: 0=id,1=hub,2=cat,3=status,4=missCnt,5=compType,6=delay,7=cancelled,8=cost,9=sat,10=accuracy,11=mode
+
+let filtered=[...DATA];
+let charts={};
+
+function applyFilters(){
+  const h=document.getElementById('fHub').value;
+  const c=document.getElementById('fCat').value;
+  const m=document.getElementById('fMode').value;
+  filtered=DATA.filter(r=>{
+    if(h!=='all'&&r[1]!=parseInt(h))return false;
+    if(c!=='all'&&r[2]!==c)return false;
+    if(m!=='all'&&r[11]!==m)return false;
+    return true;
+  });
+  renderAll();
+}
+['fHub','fCat','fMode'].forEach(id=>document.getElementById(id).addEventListener('change',applyFilters));
+
+function renderAll(){renderKPIs();renderCharts();}
+
+function renderKPIs(){
+  const total=filtered.length;
+  const inc=filtered.filter(r=>r[3]==='Incomplete');
+  const rate=total?(inc.length/total*100).toFixed(1):'0.0';
+  const cost=inc.reduce((s,r)=>s+r[8],0);
+  const sat=total?(filtered.reduce((s,r)=>s+r[9],0)/total).toFixed(2):'0.00';
+  document.getElementById('kTotal').textContent=total.toLocaleString();
+  document.getElementById('kRate').textContent=rate+'%';
+  document.getElementById('kCost').textContent='$'+Math.round(cost).toLocaleString();
+  document.getElementById('kSat').textContent=sat;
+  const repr=filtered.filter(r=>r[3]==='Incomplete').length;
+  const canc=filtered.filter(r=>r[7]==='Yes').length;
+  const avgC=inc.length?(inc.reduce((s,r)=>s+r[8],0)/inc.length).toFixed(0):0;
+  const lowS=filtered.filter(r=>r[9]<=2).length;
+  document.getElementById('cRep').textContent=repr.toLocaleString();
+  document.getElementById('cCan').textContent=canc.toLocaleString();
+  document.getElementById('cAvg').textContent='$'+parseInt(avgC).toLocaleString();
+  document.getElementById('cLow').textContent=lowS.toLocaleString();
+}
+
+function dc(id){if(charts[id]){charts[id].destroy();delete charts[id];}}
+
+const G='rgba(52,193,122,0.85)',GL='rgba(52,193,122,0.25)';
+const A='rgba(245,158,11,0.85)',AL='rgba(245,158,11,0.25)';
+const R='rgba(239,68,68,0.85)';
+const B='rgba(96,165,250,0.85)';
+const gridC='rgba(255,255,255,0.06)';
+const tickC='rgba(139,144,168,1)';
+const base={responsive:true,maintainAspectRatio:false,plugins:{legend:{labels:{color:tickC,font:{family:'Outfit',size:11}}}},scales:{x:{grid:{color:gridC},ticks:{color:tickC,font:{family:'Outfit'}}},y:{grid:{color:gridC},ticks:{color:tickC,font:{family:'Outfit'}}}}};
+
+function renderCharts(){
+  const hubs=[1,2,3,4,5];
+  const cats=['Power Tools','Camping Gear','Kitchen Appliances','Event Equipment'];
+
+  // Chart 1 - hub rates
+  dc('cHub');
+  const hubRates=hubs.map(h=>{const a=filtered.filter(r=>r[1]===h);const i=a.filter(r=>r[3]==='Incomplete');return a.length?+(i.length/a.length*100).toFixed(1):0;});
+  const hubMM=hubs.map(h=>{const a=filtered.filter(r=>r[1]===h);const m=a.filter(r=>r[10]==='Mismatch');return a.length?+(m.length/a.length*100).toFixed(1):0;});
+  charts['cHub']=new Chart(document.getElementById('cHub').getContext('2d'),{type:'bar',data:{labels:hubs.map(h=>'Hub '+h),datasets:[{label:'Incomplete Return Rate %',data:hubRates,backgroundColor:R,borderRadius:5,barPercentage:.45},{label:'Inventory Mismatch Rate %',data:hubMM,backgroundColor:B,borderRadius:5,barPercentage:.45}]},options:{...base,scales:{x:{...base.scales.x,grid:{display:false}},y:{...base.scales.y,beginAtZero:true,ticks:{...base.scales.y.ticks,callback:v=>v+'%'}}}}});
+
+  // Chart 2 - category stacked
+  dc('cCat');
+  const catComp=cats.map(c=>filtered.filter(r=>r[2]===c&&r[3]==='Complete').length);
+  const catInc=cats.map(c=>filtered.filter(r=>r[2]===c&&r[3]==='Incomplete').length);
+  charts['cCat']=new Chart(document.getElementById('cCat').getContext('2d'),{type:'bar',data:{labels:cats.map(c=>c.replace(' ','\n')),datasets:[{label:'Complete',data:catComp,backgroundColor:G,borderRadius:5,stack:'s'},{label:'Incomplete',data:catInc,backgroundColor:A,borderRadius:5,stack:'s'}]},options:{...base,scales:{x:{...base.scales.x,stacked:true,grid:{display:false}},y:{...base.scales.y,stacked:true,beginAtZero:true}}}});
+
+  // Chart 3 - delay grouped
+  dc('cDelay');
+  const dc1=hubs.map(h=>{const r=filtered.filter(x=>x[1]===h&&x[3]==='Complete');return r.length?+(r.reduce((s,x)=>s+x[6],0)/r.length).toFixed(1):0;});
+  const di1=hubs.map(h=>{const r=filtered.filter(x=>x[1]===h&&x[3]==='Incomplete');return r.length?+(r.reduce((s,x)=>s+x[6],0)/r.length).toFixed(1):0;});
+  charts['cDelay']=new Chart(document.getElementById('cDelay').getContext('2d'),{type:'bar',data:{labels:hubs.map(h=>'Hub '+h),datasets:[{label:'Avg Delay — Complete (min)',data:dc1,backgroundColor:GL,borderRadius:5,barPercentage:.45},{label:'Avg Delay — Incomplete (min)',data:di1,backgroundColor:A,borderRadius:5,barPercentage:.45}]},options:{...base,scales:{x:{...base.scales.x,grid:{display:false}},y:{...base.scales.y,beginAtZero:true,ticks:{...base.scales.y.ticks,callback:v=>v+' min'}}}}});
+
+  // Chart 4 - satisfaction by delay bucket
+  dc('cSat');
+  const bLabels=['0 min','1–30','31–60','61–90','91–120+'];
+  const bFn=d=>{if(d===0)return 0;if(d<=30)return 1;if(d<=60)return 2;if(d<=90)return 3;return 4;};
+  const bS=[0,0,0,0,0],bC=[0,0,0,0,0];
+  filtered.forEach(r=>{const b=bFn(r[6]);bS[b]+=r[9];bC[b]++;});
+  const bAvg=bS.map((s,i)=>bC[i]?+(s/bC[i]).toFixed(2):0);
+  charts['cSat']=new Chart(document.getElementById('cSat').getContext('2d'),{type:'bar',data:{labels:bLabels,datasets:[{label:'Avg Satisfaction Score',data:bAvg,backgroundColor:[G,GL,AL,A,R],borderRadius:6,barPercentage:.55}]},options:{...base,plugins:{legend:{display:false}},scales:{x:{...base.scales.x,grid:{display:false}},y:{...base.scales.y,beginAtZero:true,max:5,ticks:{...base.scales.y.ticks,stepSize:1}}}}});
+
+  // Chart 5 - time (simulate months)
+  dc('cTime');
+  const months=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  const mCounts=Array(12).fill(0);
+  let idx=0;
+  filtered.filter(r=>r[3]==='Incomplete').forEach(r=>{mCounts[idx%12]++;idx++;});
+  charts['cTime']=new Chart(document.getElementById('cTime').getContext('2d'),{type:'line',data:{labels:months,datasets:[{label:'Incomplete Returns',data:mCounts,borderColor:'rgba(245,158,11,1)',backgroundColor:'rgba(245,158,11,0.1)',borderWidth:2.5,pointBackgroundColor:'rgba(245,158,11,1)',pointRadius:4,tension:.35,fill:true}]},options:{...base,plugins:{legend:{display:false}},scales:{x:{...base.scales.x,grid:{display:false}},y:{...base.scales.y,beginAtZero:true}}}});
+
+  // Chart 6 - entry mode
+  dc('cMode');
+  const modes=['App','Manual','Checklist'];
+  const mRates=modes.map(m=>{const a=filtered.filter(r=>r[11]===m);const i=a.filter(r=>r[3]==='Incomplete');return a.length?+(i.length/a.length*100).toFixed(1):0;});
+  charts['cMode']=new Chart(document.getElementById('cMode').getContext('2d'),{type:'bar',data:{labels:modes,datasets:[{label:'Incomplete Rate %',data:mRates,backgroundColor:[G,R,B],borderRadius:8,barPercentage:.5}]},options:{...base,plugins:{legend:{display:false}},scales:{x:{...base.scales.x,grid:{display:false}},y:{...base.scales.y,beginAtZero:true,ticks:{...base.scales.y.ticks,callback:v=>v+'%'}}}}});
+
+  // donut manager
+  const dCtx=document.getElementById('donutProgress');
+  if(dCtx){
+    if(charts['donut']){charts['donut'].destroy();}
+    charts['donut']=new Chart(dCtx.getContext('2d'),{type:'doughnut',data:{datasets:[{data:[60,40],backgroundColor:['rgba(52,193,122,0.85)','rgba(255,255,255,0.05)'],borderWidth:0}]},options:{responsive:false,cutout:'75%',plugins:{legend:{display:false},tooltip:{enabled:false}}}});
+  }
+}
+
+// ── NAVIGATION ──────────────────────────────────────────────────────────
+function showPage(p){
+  document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(x=>x.classList.remove('active'));
+  document.getElementById('page-'+p).classList.add('active');
+  document.querySelectorAll('.nav-tab').forEach(t=>{
+    if((p==='story'&&t.textContent.includes('Story'))||(p==='analysis'&&t.textContent.includes('Data'))||(p==='solution'&&t.textContent.includes('Solution')))t.classList.add('active');
+  });
+  if(p==='analysis')setTimeout(()=>{renderAll();},50);
+  if(p==='solution')setTimeout(()=>{renderAll();},50);
+}
+
+// ── PROTOTYPE TABS ──────────────────────────────────────────────────────
+function showProto(p){
+  document.querySelectorAll('.proto-tab').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('.proto-panel').forEach(t=>t.classList.remove('active'));
+  document.getElementById('proto-'+p).classList.add('active');
+  event.target.classList.add('active');
+}
+
+// ── CHECKLIST LOGIC ─────────────────────────────────────────────────────
+const CHECKLISTS={
+  'Power Tools':['Main unit / body present','Power cord included','All drill bits / accessories in case','Battery / charger present','Carry case / bag included'],
+  'Camping Gear':['Tent body / poles present','Tent stakes bag included','Carry bag / compression sack','Guy ropes / pegs all present','Footprint / groundsheet present'],
+  'Kitchen Appliances':['Main appliance body','All attachment bowls / blades','Power cord present','Lid and accessories included','Original carry bag present'],
+  'Event Equipment':['Main equipment pieces all present','Folding legs / stands included','Carrying bag / case included','Clips / fasteners / bolts present','Setup instruction card included']
+};
+
+function loadChecklist(){
+  const cat=document.getElementById('catSel').value;
+  if(!cat){document.getElementById('checklistArea').style.display='none';document.getElementById('noCategory').style.display='block';return;}
+  document.getElementById('checklistArea').style.display='block';
+  document.getElementById('noCategory').style.display='none';
+  document.getElementById('checkResult').style.display='none';
+  const items=CHECKLISTS[cat];
+  const el=document.getElementById('checklistItems');
+  el.innerHTML='';
+  items.forEach((item,i)=>{
+    const div=document.createElement('div');
+    div.className='check-item';
+    div.id='ci-'+i;
+    div.innerHTML=`<input type="checkbox" id="cb-${i}" onchange="toggleCheck(${i})"><label class="check-item-label" for="cb-${i}">${item}</label><span class="check-status" id="cs-${i}">Not confirmed</span>`;
+    el.appendChild(div);
+  });
+  updateProgress();
+}
+
+function toggleCheck(i){
+  const cb=document.getElementById('cb-'+i);
+  const div=document.getElementById('ci-'+i);
+  const cs=document.getElementById('cs-'+i);
+  if(cb.checked){div.classList.add('checked');cs.textContent='✓ Confirmed';}
+  else{div.classList.remove('checked');cs.textContent='Not confirmed';}
+  updateProgress();
+}
+
+function updateProgress(){
+  const cbs=document.querySelectorAll('#checklistItems input[type=checkbox]');
+  const checked=[...cbs].filter(c=>c.checked).length;
+  document.getElementById('checkProgress').textContent=`${checked} / ${cbs.length} items confirmed`;
+}
+
+function submitChecklist(){
+  const txn=document.getElementById('txnId').value.trim();
+  const vol=document.getElementById('volId').value.trim();
+  const cat=document.getElementById('catSel').value;
+  const cbs=[...document.querySelectorAll('#checklistItems input[type=checkbox]')];
+  const unchecked=cbs.filter(c=>!c.checked);
+  const res=document.getElementById('checkResult');
+  res.style.display='block';
+  if(!txn||!vol){res.className='form-result warning';res.textContent='⚠ Please fill in Transaction ID and Volunteer ID before submitting.';return;}
+  if(unchecked.length===0){
+    res.className='form-result success';
+    res.textContent=`✓ All ${cbs.length} components confirmed present. Item logged as COMPLETE and marked Available. Transaction ${txn||'—'} recorded.`;
+  } else {
+    res.className='form-result warning';
+    res.textContent=`⚠ ${unchecked.length} component(s) not confirmed. Item flagged as INCOMPLETE. Alert sent to hub manager. Item will NOT be marked Available until reprocessed.`;
+  }
+}
+
+function resolveAlert(id){
+  const card=document.getElementById(id);
+  card.classList.add('resolved');
+  card.querySelector('.resolve').textContent='Resolved ✓';
+}
+
+// init
+renderAll();
+</script>
+</body>
+</html>
